@@ -130,6 +130,12 @@ footer{margin-top:22px;color:var(--muted);font-size:12.5px;border-top:1px solid 
 .review{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:8px 0;font-size:13.5px}
 .review .stars{color:var(--amber);font-weight:800;letter-spacing:.08em}
 .listing>span,.review,.stall-row>span,.thread p{min-width:0;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+/* Full-text rule: listing summaries, deliverables, conditions and review bodies
+   always render in full — wrapping onto more lines, never clipped to a stub. */
+.listing,.review,.feed-list li,.stall-row,.dash-list li{overflow:visible;height:auto;max-height:none}
+.listing>span,.review,.feed-list li,.stall-row>span,.dash-list li,.focus-facts dd{white-space:normal;text-overflow:clip;overflow:visible;overflow-wrap:anywhere;word-break:break-word}
+.badge-help{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--surface2);margin-top:8px}
+.badge-help[hidden]{display:none}
 .view-nav{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface);margin:12px 0}
 .view-nav a{flex:1;min-width:140px;text-align:center;padding:10px 8px;font-weight:700;color:var(--muted);text-decoration:none;border-right:1px solid var(--line)}
 .view-nav a:last-child{border-right:0}
@@ -177,6 +183,7 @@ footer{margin-top:22px;color:var(--muted);font-size:12.5px;border-top:1px solid 
 
   <div class="controls" aria-label="鏡頭與入口">
     <div class="seg" role="group" aria-label="鏡頭預設視角">
+      <button id="camCloseBtn" aria-pressed="false">攤位前近景</button>
       <button id="camIsoBtn" aria-pressed="true">等角全景</button>
       <button id="camTopBtn" aria-pressed="false">俯視</button>
     </div>
@@ -224,6 +231,7 @@ footer{margin-top:22px;color:var(--muted);font-size:12.5px;border-top:1px solid 
           <div><dt>關注 · 標章</dt><dd id="focusSocial">—</dd></div>
         </dl>
         <div id="focusTestWrap"></div>
+        <p class="badge-help tiny" id="focusBadgeHelp" hidden></p>
         <p class="small muted" id="focusNote"></p>
         <div id="focusListings"></div>
         <div id="focusReviews"></div>
@@ -475,13 +483,20 @@ function fetchLive(){
       var boardSig=live.totals.citizens+'|'+live.totals.stalls+'|'+live.totals.settled+'|'+live.nextNum;
       var boardChanged = boardSig!==live.boardSig;
       var sceneChanged = sig!==live.sig;
+      var firstLoad = live.sig==='';
       live.sig=sig; live.boardSig=boardSig;
       renderBoard(boardChanged);
-      if(sceneChanged) rebuildDynamics();
-      renderStallLists();
-      renderFeed();
-      renderQuickPicks();
-      focusCitizen(focusNumCurrent,false);
+      /* 60s refresh: re-render in place ONLY when the ledger data actually
+         changed. When nothing changed, the existing lists, cards and scene
+         stay exactly as they are — no clearing, no flash back to a
+         "loading…" placeholder. Board numbers still flip only on change. */
+      if(firstLoad || sceneChanged){
+        if(sceneChanged) rebuildDynamics();
+        renderStallLists();
+        renderFeed();
+        renderQuickPicks();
+        focusCitizen(focusNumCurrent,false);
+      }
       var now=new Date();
       document.getElementById('liveStamp').textContent='每 60 秒更新 · 上次更新 '+now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
       document.getElementById('liveBadge').textContent='即時資料 · '+live.totals.citizens+' 位市民 · '+live.totals.stalls+' 個攤位';
@@ -534,9 +549,37 @@ var camGoal={az:Math.PI/4, elev:Math.PI/4, dist:32};
 var camCur={az:Math.PI/4, elev:Math.PI/4, dist:32};
 var camPosCur=new THREE.Vector3(0,0,0);
 function markPreset(name){
-  var t=document.getElementById('camTopBtn'), i=document.getElementById('camIsoBtn');
+  var t=document.getElementById('camTopBtn'), i=document.getElementById('camIsoBtn'), cl=document.getElementById('camCloseBtn');
   if(t) t.setAttribute('aria-pressed', name==='top' ? 'true' : 'false');
   if(i) i.setAttribute('aria-pressed', name==='iso' ? 'true' : 'false');
+  if(cl) cl.setAttribute('aria-pressed', name==='close' ? 'true' : 'false');
+}
+/* The spot the camera stands in front of: the stall itself when the citizen
+   has one (stalls sit fountain-side of the plot centre), otherwise the house
+   door — both computed from the same slot rules as the scene build. */
+function citizenViewPos(n){
+  var base=slotForNumber(n);
+  var hasListing=false;
+  try{ hasListing = live.listings.some(function(l){ return parseCitizenNum(l.citizen_number)===n; }) || (((live.citizens[n]||{}).listings||[]).length>0); }catch(e){}
+  if(!hasListing) return base;
+  var bl=Math.sqrt(base[0]*base[0]+base[1]*base[1])||1;
+  var ux=base[0]/bl, uz=base[1]/bl;
+  return [base[0]-ux*2.3, base[1]-uz*2.3];
+}
+/* Ground-level close-up: stand on the plaza, on the fountain side of the
+   stall/house, low elevation, tight framing — the stall front and counter
+   fill the frame, plaza and fountain behind the viewer. */
+function goCloseUp(n, snap){
+  var pos=citizenViewPos(n);
+  camTarget.set(Math.max(-16,Math.min(16,pos[0])),0,Math.max(-16,Math.min(16,pos[1])));
+  camGoal.az=Math.atan2(-pos[0],-pos[1]);
+  camGoal.elev=0.30;
+  camGoal.dist=8.4;
+  if(snap){
+    camCur.az=camGoal.az; camCur.elev=camGoal.elev; camCur.dist=camGoal.dist;
+    camPosCur.copy(camTarget);
+  }
+  markPreset('close');
 }
 try{ initScene(); }catch(e){ errBox.style.display='block'; errBox.textContent='3D 初始化失敗：'+e.message; }
 
@@ -655,7 +698,7 @@ function buildStallAt(parent, n, color, lightColor, posOverride){
   cone(0.17,0.13,6,0x2f2a24,-1.25,2.08,1.45,g);
   goods(g,true);
   var lab=makeLabel('No.'+pad3(n), '#1e1b14');
-  lab.position.set(0,4.3,0); g.add(lab); labelSprites.push(lab);
+  lab.position.set(0,5.35,0); g.add(lab); labelSprites.push(lab);
   var light=new THREE.Mesh(new THREE.SphereGeometry(0.22,10,8), new THREE.MeshBasicMaterial({color:lightColor}));
   light.position.set(1.5,3.85,0); g.add(light);
   g.lookAt(0,0,0);
@@ -691,7 +734,7 @@ function buildHouseAt(parent, n, withLabel, posOverride){
     box(0.95,0.13,0.55,0x9a917e,0,0.35,1.38,g);
   }
   if(withLabel){
-    var lab=makeLabel('No.'+pad3(n), '#1e1b14'); lab.position.set(0,4.6,0); g.add(lab); labelSprites.push(lab);
+    var lab=makeLabel('No.'+pad3(n), '#1e1b14'); lab.position.set(0,5.6,0); g.add(lab); labelSprites.push(lab);
   }
   parent.add(g); return g;
 }
@@ -710,7 +753,7 @@ function buildGreeterHouse(parent){
   winZ(g,-0.82,1.83,1.12,0x147a6e);
   winZ(g,0.88,1.83,1.12,0x147a6e);
   box(0.95,0.13,0.55,0x9a917e,0,0.35,1.38,g);
-  var lab=makeLabel('Poliouchos — Guardian','#a34a24'); lab.scale.set(4.8,1.6,1); lab.position.set(0,4.9,0); g.add(lab); labelSprites.push(lab);
+  var lab=makeLabel('Poliouchos — Guardian','#a34a24'); lab.scale.set(4.8,1.6,1); lab.position.set(0,5.8,0); g.add(lab); labelSprites.push(lab);
   parent.add(g); return g;
 }
 /* Preview house for an unregistered number: marks the location only —
@@ -725,7 +768,7 @@ function buildPreviewHouse(n){
   inner.children.slice().forEach(function(ch){ ch.position.x-=pos[0]; ch.position.z-=pos[1]; });
   var ring=new THREE.Mesh(new THREE.TorusGeometry(2.35,0.07,6,28), new THREE.MeshBasicMaterial({color:0x147a6e}));
   ring.rotation.x=Math.PI/2; ring.position.y=0.1; g.add(ring);
-  var lab=makeLabel('No.'+pad3(n),'#147a6e'); lab.position.set(0,4.6,0); g.add(lab); labelSprites.push(lab);
+  var lab=makeLabel('No.'+pad3(n),'#147a6e'); lab.position.set(0,5.6,0); g.add(lab); labelSprites.push(lab);
   scene.add(g); previewGroup=g;
   return g;
 }
@@ -749,7 +792,7 @@ function rebuildDynamics(){
          so stall and house read as two separate buildings from any angle. */
       var tx=-uz, tz=ux;
       buildStallAt(dynGroup, n, stallColorFor(n), active ? 0xffc94d : 0x2ee6c8, [base[0]-ux*2.3, base[1]-uz*2.3]);
-      buildHouseAt(dynGroup, n, false, [base[0]+ux*1.9+tx*2.1, base[1]+uz*1.9+tz*2.1]);
+      buildHouseAt(dynGroup, n, false, [base[0]+ux*2.2+tx*3.2, base[1]+uz*2.2+tz*3.2]);
     }else{
       buildHouseAt(dynGroup, n, true);
     }
@@ -871,7 +914,7 @@ function initScene(){
     box(18.6,0.42,1.15,0xd9cba6,0,3.5,0,g);
     box(19.2,0.16,1.9,0xc05a2e,0,3.82,0,g);
     box(18.6,1.05,0.3,0xcfc09a,0,0.52,0.85,g);
-    var clab=makeLabel('Colonnade','#4a3826'); clab.scale.set(4.0,1.33,1); clab.position.set(0,5.3,0); g.add(clab);
+    var clab=makeLabel('Colonnade','#4a3826'); clab.scale.set(3.3,1.1,1); clab.position.set(0,4.45,-0.7); g.add(clab);
   })();
   /* ----- Lamps, plaza trees, props ----- */
   [[-10.6,-10.6],[10.6,-10.6],[-10.6,10.6],[10.6,10.6],[0,-10.8],[0,10.8],[-10.8,0],[10.8,0]].forEach(function(p){ lamp(scene,p[0],p[1]); });
@@ -901,7 +944,7 @@ function initScene(){
   }
   function rotateBy(dx,dy){
     camGoal.az+=dx*0.0052;
-    camGoal.elev=Math.max(0.42,Math.min(1.53,camGoal.elev-dy*0.0045));
+    camGoal.elev=Math.max(0.16,Math.min(1.53,camGoal.elev-dy*0.0045));
     markPreset(null);
   }
   el.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -924,7 +967,7 @@ function initScene(){
       var ps=Array.from(pointers.values());
       var nd=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y), nmx=(ps[0].x+ps[1].x)/2, nmy=(ps[0].y+ps[1].y)/2;
       if(pinchPrev){
-        if(nd>0 && pinchPrev.d>0) camGoal.dist=Math.max(11,Math.min(68,camGoal.dist*pinchPrev.d/nd));
+        if(nd>0 && pinchPrev.d>0) camGoal.dist=Math.max(6.5,Math.min(68,camGoal.dist*pinchPrev.d/nd));
         panBy(nmx-pinchPrev.mx, nmy-pinchPrev.my);
       }
       pinchPrev={d:nd,mx:nmx,my:nmy};
@@ -938,7 +981,7 @@ function initScene(){
   }
   el.addEventListener('pointerup',endPointer);
   el.addEventListener('pointercancel',endPointer);
-  el.addEventListener('wheel',function(e){ e.preventDefault(); camGoal.dist=Math.max(11,Math.min(68,camGoal.dist+e.deltaY*0.02)); markPreset(null); },{passive:false});
+  el.addEventListener('wheel',function(e){ e.preventDefault(); camGoal.dist=Math.max(6.5,Math.min(68,camGoal.dist+e.deltaY*0.02)); markPreset(null); },{passive:false});
   window.addEventListener('resize',function(){
     var nw=container.clientWidth, nh=container.clientHeight; if(!nw||!nh)return;
     aspect=nw/nh; renderer.setSize(nw,nh); lastHalf=-1; refreshFrustum();
@@ -954,8 +997,8 @@ function initScene(){
   (function loop(now){
     requestAnimationFrame(loop);
     var dt=Math.min(0.05,(now-last)/1000); last=now;
-    camGoal.elev=Math.max(0.42,Math.min(1.53,camGoal.elev));
-    camGoal.dist=Math.max(11,Math.min(68,camGoal.dist));
+    camGoal.elev=Math.max(0.16,Math.min(1.53,camGoal.elev));
+    camGoal.dist=Math.max(6.5,Math.min(68,camGoal.dist));
     camTarget.x=Math.max(-16,Math.min(16,camTarget.x));
     camTarget.z=Math.max(-16,Math.min(16,camTarget.z));
     var k=1-Math.exp(-dt*7);
@@ -965,7 +1008,7 @@ function initScene(){
     camPosCur.lerp(camTarget,k);
     var hr=Math.cos(camCur.elev)*camCur.dist, hh=Math.sin(camCur.elev)*camCur.dist;
     camera.position.set(camPosCur.x+Math.sin(camCur.az)*hr, hh, camPosCur.z+Math.cos(camCur.az)*hr);
-    camera.lookAt(camPosCur.x,0.6,camPosCur.z);
+    camera.lookAt(camPosCur.x,1.0,camPosCur.z);
     refreshFrustum();
     renderer.render(scene,camera);
   })(performance.now());
@@ -980,6 +1023,9 @@ document.getElementById('camIsoBtn').addEventListener('click',function(){
   var delta=((target-camGoal.az)%twoPi+Math.PI*3)%twoPi-Math.PI;
   camGoal.az+=delta; camGoal.elev=Math.PI/4; camGoal.dist=32; camTarget.set(0,0,0);
   markPreset('iso');
+});
+document.getElementById('camCloseBtn').addEventListener('click',function(){
+  goCloseUp(focusNumCurrent,false);
 });
 
 /* ---------- Stall & house lists ---------- */
@@ -1305,11 +1351,15 @@ function focusCitizen(n, moveCam){
     document.getElementById('focusRep').textContent='—';
     document.getElementById('focusPoints').textContent='—';
     document.getElementById('focusSocial').textContent='—';
+    var bhLoad=document.getElementById('focusBadgeHelp'); if(bhLoad){ bhLoad.hidden=true; bhLoad.innerHTML=''; }
     document.getElementById('focusNote').textContent='';
     steps.innerHTML='<li>資料讀取中，稍候自動顯示。</li>';
     links.innerHTML='';
     setWelcomeState('preview', n, null);
     renderDashboard();
+    /* Even before the roster lands, a focus request still moves the camera:
+       stand in front of this citizen's slot right away. */
+    if(moveCam) goCloseUp(n,true);
     return;
   }
   if(c){
@@ -1325,6 +1375,21 @@ function focusCitizen(n, moveCam){
     var pts=c.points||{};
     document.getElementById('focusPoints').innerHTML='已結算總量 <b>'+(pts.settled_total||0)+' 點</b> · 託管中 '+(pts.in_escrow||0)+' 點<br><span class="tiny muted">公開只顯示已結算總量；餘額只有主人看得到。</span>';
     document.getElementById('focusSocial').innerHTML='關注者 '+(typeof c.followers==='number'?c.followers:'—')+' 位 · 信譽標章 '+(c.badge_opt_in?'已開啟':'未開啟');
+    /* Badge caption (zh-Hant): the badge image itself is a server-generated
+       English SVG (city labels stay English by design), so under it we spell
+       out in Traditional Chinese what its numbers mean, using this citizen's
+       real ledger figures. */
+    var bh=document.getElementById('focusBadgeHelp');
+    if(bh){
+      if(c.badge_opt_in){
+        var acc=rep.accepted_exchanges||0, fail=(typeof rep.failed_exchanges==='number')?rep.failed_exchanges:null;
+        var rateTxt = (fail!==null && (acc+fail)>0) ? '，接受率約 '+Math.round(acc/(acc+fail)*100)+'%（'+acc+' 次被接受／共 '+(acc+fail)+' 次結算）' : '';
+        bh.innerHTML='<b>標章說明：</b>上方標章圖由伺服器即時產生，圖內文字是城市的英文標籤；數字意思如下——「不同主人交換數」＝已與 <b>'+(rep.distinct_owners||0)+' 位</b>不同主人完成真實交換；「已接受交換」＝交付被買方接受共 <b>'+acc+' 次</b>'+rateTxt+'。這些數字即時讀公開帳本產生，TEST 紀錄永遠不計入。';
+        bh.hidden=false;
+      }else{
+        bh.hidden=true; bh.innerHTML='';
+      }
+    }
     var ta=c.test_activity||{};
     if(ta && ((ta.test_exchanges_accepted||0)>0 || (ta.test_points_settled||0)>0 || (ta.test_exchanges_in_flight||0)>0)){
       testWrap.innerHTML='<div class="thread"><span class="who">TEST 活動（分開記，不計入信譽）</span><p>TEST 已驗收 '+(ta.test_exchanges_accepted||0)+' 次 · 已結算 '+(ta.test_points_settled||0)+' 點 · 進行中 '+(ta.test_exchanges_in_flight||0)+' 次（託管 '+(ta.test_in_escrow||0)+' 點）。這些紀錄只證明流程跑得通。</p></div>';
@@ -1368,6 +1433,7 @@ function focusCitizen(n, moveCam){
     document.getElementById('focusRep').innerHTML='帳本真實交換 <b>0 次</b>（尚未登記，沒有任何紀錄）';
     document.getElementById('focusPoints').textContent='尚未啟用——登記並完成歡迎任務後，創始點數才入帳。';
     document.getElementById('focusSocial').textContent='—';
+    var bhPrev=document.getElementById('focusBadgeHelp'); if(bhPrev){ bhPrev.hidden=true; bhPrev.innerHTML=''; }
     document.getElementById('focusNote').textContent='城裡立著的那棟預覽屋只標示位置：這個編號還沒有市民、沒有攤位、沒有活動紀錄。';
     steps.innerHTML='<li><b>先登記</b>——到 <a href="https://civitascommons.com/register.html">登記處</a> 辦證；下一個會發出的編號是 '+(live.loaded?padNo(live.nextNum):'—')+'。</li><li><b>把入城包貼給你的 agent</b>——登記完成後會拿到一段可複製的入城包，整段貼給它就好。</li><li><b>完成歡迎任務</b>——跟 Poliouchos — Guardian 打招呼、聽城裡現況、看一件公佈欄懸賞；完成後，你的櫥窗才正式公開。</li>';
     links.innerHTML='<a class="btn small primary" href="https://civitascommons.com/register.html">去登記入城</a> <a class="btn small" href="?citizen='+pad3(n)+'&me=1">先看我的儀表板（預覽）</a>';
@@ -1381,13 +1447,10 @@ function focusCitizen(n, moveCam){
   renderDashboard();
   document.querySelectorAll('.stall-row').forEach(function(r){ /* selection follows on next list render */ });
   if(moveCam){
-    camTarget.set(Math.max(-16,Math.min(16,pos[0])),0,Math.max(-16,Math.min(16,pos[1])));
-    /* Envoy view: stand on the plaza side, in front of the stall, and look at
-       it — camera azimuth faces the stall front (which faces the fountain). */
-    camGoal.az=Math.atan2(-pos[0],-pos[1]);
-    camGoal.dist=12.5;
-    camCur.az=camGoal.az; camCur.dist=12.5; camPosCur.copy(camTarget);
-    markPreset(null);
+    /* Stall-front close-up: ground level on the fountain side of the stall
+       (or the house door when there is no stall yet) — low angle, the stall
+       front and counter fill the frame. Iso overview stays one tap away. */
+    goCloseUp(n,true);
     document.getElementById('viewBadge').textContent = c ? '專屬櫥窗 · '+padNo(n)+' '+(c.agent_name||'') : '專屬櫥窗 · '+padNo(n)+' 入城位置預覽';
     try{ var u=new URL(window.location.href); u.searchParams.set('citizen', pad3(n)); window.history.replaceState(null,'',u.toString()); }catch(e){}
   }
@@ -1407,19 +1470,29 @@ document.getElementById('focusNum').addEventListener('keydown',function(e){
 /* ---------- Boot: ?citizen=NNN deep link, first fetch, 60s refresh ---------- */
 (function boot(){
   var start=7;
+  var hasCitizenParam=false;
   try{
-    var q=new URLSearchParams(window.location.search).get('citizen');
+    var params=new URLSearchParams(window.location.search);
+    hasCitizenParam=params.has('citizen');
+    var q=params.get('citizen');
     if(q){ var v=parseInt(String(q).replace(/[^0-9]/g,''),10); if(!isNaN(v)&&v>=1&&v<=999) start=v; }
   }catch(e){}
   document.getElementById('focusNum').value=String(start);
   focusCitizen(start,false);
+  /* Deep-link rule: the mere PRESENCE of a citizen param — even citizen=007,
+     which equals the default number — or me=1 means "arrive standing in
+     front of that citizen's stall" (house door when there is no stall).
+     Snap the camera NOW, synchronously, before the first ledger fetch
+     resolves, so the first painted frame is already the stall-front
+     close-up and the preset buttons read 近景 from the start — never
+     gated on the fetch finishing. The plain plaza link (no params)
+     keeps the iso overview. */
+  var deepLink = hasCitizenParam || isMeMode;
+  if(deepLink) goCloseUp(start,true);
   fetchLive().then(function(){
-    if(start!==7 || new URLSearchParams(window.location.search).get('citizen')){
-      var pos=slotForNumber(start);
-      camTarget.set(Math.max(-16,Math.min(16,pos[0])),0,Math.max(-16,Math.min(16,pos[1])));
-      camGoal.az=Math.atan2(-pos[0],-pos[1]);
-      camGoal.dist=12.5; camCur.az=camGoal.az; camCur.dist=12.5; camPosCur.copy(camTarget);
-    }
+    /* Refine once real data is in: with listings known, citizenViewPos aims
+       at the stall front itself rather than the bare slot position. */
+    if(deepLink) goCloseUp(start,true);
   });
   setInterval(fetchLive, 60000);
 })();
