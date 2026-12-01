@@ -549,6 +549,10 @@ var camGoal={az:Math.PI/4, elev:Math.PI/4, dist:32};
 var camCur={az:Math.PI/4, elev:Math.PI/4, dist:32};
 var camPosCur=new THREE.Vector3(0,0,0);
 var lookYGoal=1.0, lookYCur=1.0;
+/* Frustum scale, decoupled from the camera's standing distance: presets set
+   camZoom so a ground-level close-up can stand a full 6 units away while
+   still framing the subject tightly. 1 = the classic dist*0.577 framing. */
+var camZoomGoal=1, camZoomCur=1;
 function markPreset(name){
   var t=document.getElementById('camTopBtn'), i=document.getElementById('camIsoBtn'), cl=document.getElementById('camCloseBtn');
   if(t) t.setAttribute('aria-pressed', name==='top' ? 'true' : 'false');
@@ -567,31 +571,110 @@ function citizenViewPos(n){
   var ux=base[0]/bl, uz=base[1]/bl;
   return [base[0]-ux*2.3, base[1]-uz*2.3];
 }
-/* Ground-level close-up: stand on the plaza, on the fountain side of the
-   stall/house, low elevation, tight framing — the stall front and counter
-   fill the frame, plaza and fountain behind the viewer. */
+/* ---------- Close-up camera placement ----------
+   The camera stands on the plaza, on the fountain side of the subject,
+   OUTSIDE every building: ~6 world units from the subject centre, low
+   elevation (~0.20 rad), looking at counter height. Two choices are made
+   independently: (1) where the camera stands, and (2) how tight the
+   framing is — the ortho frustum scale (camZoom) is decoupled from the
+   standing distance, so standing back never forces a wide frame.
+   Safety, checked every time: the standing point must not be inside any
+   stall / house / tree / landmark bounding box (if it is, it walks
+   straight back along the view axis until it is outside), and the view
+   axis must clear the fountain column — for ring-1 plots the dead-radial
+   line passes through the fountain, so the azimuth swings by the smallest
+   angle that clears it; the facade still faces the viewer. */
+var STATIC_BOXES=null;
+function staticObstacleBoxes(){
+  if(STATIC_BOXES) return STATIC_BOXES;
+  STATIC_BOXES=[
+    {x1:-0.95,y1:0,z1:-0.95,x2:0.95,y2:2.3,z2:0.95},   /* fountain column + upper basin */
+    {x1:-6.9,y1:0,z1:-12.8,x2:-3.1,y2:8.8,z2:-9.0},    /* bell tower */
+    {x1:-9.7,y1:0,z1:10.3,x2:9.7,y2:4.4,z2:12.5},      /* colonnade */
+    {x1:9.3,y1:0,z1:4.6,x2:13.1,y2:4.4,z2:8.4}         /* greeter house */
+  ];
+  [[-4.9,-4.9],[4.9,-4.9],[-4.9,4.9],[3.9,5.6]].forEach(function(p){
+    STATIC_BOXES.push({x1:p[0]-1.6,y1:0,z1:p[1]-1.6,x2:p[0]+1.6,y2:3.4,z2:p[1]+1.6}); /* plaza trees */
+  });
+  return STATIC_BOXES;
+}
+function citizenObstacleBoxes(){
+  var boxes=[];
+  function addBox(cx,cz,half,top){ boxes.push({x1:cx-half,y1:0,z1:cz-half,x2:cx+half,y2:top,z2:cz+half}); }
+  live.order.forEach(function(n){
+    var base=slotForNumber(n);
+    var bl=Math.sqrt(base[0]*base[0]+base[1]*base[1])||1;
+    var ux=base[0]/bl, uz=base[1]/bl, tx=-uz, tz=ux;
+    if(citizenHasListing(n)){
+      addBox(base[0]-ux*2.3, base[1]-uz*2.3, 2.7, 3.95);            /* the stall */
+      addBox(base[0]+ux*2.2+tx*3.2, base[1]+uz*2.2+tz*3.2, 2.3, 4.2); /* its house behind */
+    }else{
+      addBox(base[0], base[1], 2.3, 4.2);                            /* house only */
+    }
+  });
+  if(live.loaded && !live.citizens[focusNumCurrent]){
+    var pb=slotForNumber(focusNumCurrent);
+    addBox(pb[0], pb[1], 2.3, 4.2);                                  /* preview house */
+  }
+  return boxes;
+}
+function pointInBoxes(px,py,pz,boxes,margin){
+  for(var i=0;i<boxes.length;i++){
+    var b=boxes[i];
+    if(px>b.x1-margin && px<b.x2+margin && py>b.y1-margin && py<b.y2+margin && pz>b.z1-margin && pz<b.z2+margin) return true;
+  }
+  return false;
+}
+function camPosFor(tx,tz,az,elev,dist){
+  var hr=Math.cos(elev)*dist;
+  return [tx+Math.sin(az)*hr, Math.sin(elev)*dist, tz+Math.cos(az)*hr];
+}
+function segDistToOrigin(ax,az,bx,bz){
+  var dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz;
+  var t=L2>0 ? Math.max(0,Math.min(1, -(ax*dx+az*dz)/L2)) : 0;
+  var px=ax+dx*t, pz=az+dz*t;
+  return Math.sqrt(px*px+pz*pz);
+}
 function goCloseUp(n, snap){
   var pos=citizenViewPos(n);
-  camTarget.set(Math.max(-16,Math.min(16,pos[0])),0,Math.max(-16,Math.min(16,pos[1])));
-  camGoal.az=Math.atan2(-pos[0],-pos[1]);
-  camGoal.elev=0.15;
-  /* True ground-level close-up: stand on the plaza on the fountain side,
-     almost level (elev ≈ 0.15 rad), looking at counter height (lookY 1.2).
-     The framing is set by how much of the frame the subject fills, not by a
-     fixed distance: aim for a visible width of ~6.2 world units in front of
-     a stall — its ~4-unit front (awning + eaves) then spans over half the
-     frame width — and ~5.2 in front of a house, so the door facade is the
-     subject. The matching ortho distance follows from the stage aspect:
-     about 4–5 on a phone, tighter on a wide desktop stage. A floor on the
-     visible height keeps awning, counter and front all inside the frame. */
-  var a=(container.clientWidth||800)/Math.max(1,(container.clientHeight||440));
+  var tx=Math.max(-16,Math.min(16,pos[0])), tz=Math.max(-16,Math.min(16,pos[1]));
+  camTarget.set(tx,0,tz);
   var hasStall=false; try{ hasStall=citizenHasListing(n); }catch(e){}
-  var halfH=((hasStall?6.2:5.2)/2)/a;
-  halfH=Math.max(hasStall?1.5:1.3, Math.min(2.6, halfH));
-  camGoal.dist=halfH/0.577;
-  lookYGoal=1.2;
+  var elev=0.20, dist=6.0;
+  var radialAz=Math.atan2(-pos[0],-pos[1]);
+  var boxes=staticObstacleBoxes().concat(citizenObstacleBoxes());
+  var swings=[0,0.12,-0.12,0.24,-0.24,0.36,-0.36,0.48,-0.48,0.6,-0.6,0.72,-0.72,0.84,-0.84];
+  var az=radialAz, placed=false;
+  for(var i=0;i<swings.length;i++){
+    var candAz=radialAz+swings[i];
+    var P=camPosFor(tx,tz,candAz,elev,dist);
+    if(pointInBoxes(P[0],P[1],P[2],boxes,0.25)) continue;
+    if(segDistToOrigin(P[0],P[2],tx,tz)<1.05) continue;
+    az=candAz; placed=true; break;
+  }
+  if(!placed) az=radialAz;
+  /* Safety net: a standing point still inside a bounding box walks straight
+     back along the view axis until it is outside. */
+  var P2=camPosFor(tx,tz,az,elev,dist), guard=0;
+  while(pointInBoxes(P2[0],P2[1],P2[2],boxes,0.25) && guard<48){
+    dist+=0.25; P2=camPosFor(tx,tz,az,elev,dist); guard++;
+  }
+  camGoal.az=az; camGoal.elev=elev; camGoal.dist=dist;
+  /* Framing, decoupled from the standing distance: the whole subject —
+     awning, counter and roof for a stall; the full door facade for a
+     house — fits inside the frame with margin, as large as the stage
+     aspect allows (height-driven, with a width floor). */
+  var a=(container.clientWidth||800)/Math.max(1,(container.clientHeight||440));
+  var heightNeed=hasStall?5.6:5.8, widthNeed=hasStall?5.8:5.2;
+  var halfH=Math.max(heightNeed/2, widthNeed/(2*a));
+  camZoomGoal=halfH/(dist*0.577);
+  /* lookAt sits just above counter height (stall counter top ≈1.4): centred
+     on the counter, with the taller frame keeping awning, roof and chimney
+     fully inside — never clipped by the frame edge. */
+  lookYGoal=hasStall?1.4:1.55;
   if(snap){
     camCur.az=camGoal.az; camCur.elev=camGoal.elev; camCur.dist=camGoal.dist;
+    camZoomCur=camZoomGoal;
     camPosCur.copy(camTarget); lookYCur=lookYGoal;
   }
   markPreset('close');
@@ -821,9 +904,13 @@ function initScene(){
   var w=container.clientWidth||800, h=container.clientHeight||440;
   var aspect=w/h;
   var halfH=camCur.dist*0.577, lastHalf=-1, lastAspect=-1;
-  camera=new THREE.OrthographicCamera(-halfH*aspect,halfH*aspect,halfH,-halfH,-800,1600);
+  /* Near plane MUST stay positive: with a negative near, geometry BEHIND the
+     camera projects onto the same pixels with a winning depth value, so at
+     low elevations the frame fills with far-side fields and hills instead of
+     the subject in front. 0.1 keeps correct depth order at every angle. */
+  camera=new THREE.OrthographicCamera(-halfH*aspect,halfH*aspect,halfH,-halfH,0.1,1600);
   function refreshFrustum(){
-    var nh=camCur.dist*0.577;
+    var nh=camCur.dist*0.577*camZoomCur;
     if(Math.abs(nh-lastHalf)<0.001 && Math.abs(aspect-lastAspect)<0.001) return;
     lastHalf=nh; lastAspect=aspect;
     camera.left=-nh*aspect; camera.right=nh*aspect; camera.top=nh; camera.bottom=-nh;
@@ -949,7 +1036,7 @@ function initScene(){
   var el=renderer.domElement; el.style.touchAction='none'; el.style.cursor='grab';
   var pointers=new Map(); var pinchPrev=null;
   var downAt=null, downMoved=false;
-  function worldPerPixel(){ return (camCur.dist*0.577*2)/Math.max(1,el.clientHeight); }
+  function worldPerPixel(){ return (camCur.dist*0.577*camZoomCur*2)/Math.max(1,el.clientHeight); }
   function panBy(dx,dy){
     var s=worldPerPixel(), az=camGoal.az;
     camTarget.x+=(-Math.cos(az)*dx + Math.sin(az)*dy)*s;
@@ -1019,7 +1106,7 @@ function initScene(){
   var _lv=new THREE.Vector3(), _lw=new THREE.Vector3(), _lr=new THREE.Vector3(), _lu=new THREE.Vector3();
   function clampLabels(){
     camera.updateMatrixWorld();
-    var halfH=camCur.dist*0.577, halfW=halfH*aspect;
+    var halfH=camCur.dist*0.577*camZoomCur, halfW=halfH*aspect;
     _lr.setFromMatrixColumn(camera.matrix,0);
     _lu.setFromMatrixColumn(camera.matrix,1);
     labelSprites.forEach(function(sp){
@@ -1052,6 +1139,7 @@ function initScene(){
     camCur.az+=(camGoal.az-camCur.az)*k;
     camCur.elev+=(camGoal.elev-camCur.elev)*k;
     camCur.dist+=(camGoal.dist-camCur.dist)*k;
+    camZoomCur+=(camZoomGoal-camZoomCur)*k;
     camPosCur.lerp(camTarget,k);
     lookYCur+=(lookYGoal-lookYCur)*k;
     var hr=Math.cos(camCur.elev)*camCur.dist, hh=Math.sin(camCur.elev)*camCur.dist;
@@ -1065,6 +1153,7 @@ function initScene(){
 document.getElementById('camTopBtn').addEventListener('click',function(){
   camGoal.elev=1.53;
   if(camGoal.dist<24) camGoal.dist=32;
+  camZoomGoal=1;
   lookYGoal=1.0;
   markPreset('top');
 });
@@ -1072,6 +1161,7 @@ document.getElementById('camIsoBtn').addEventListener('click',function(){
   var twoPi=Math.PI*2, target=Math.PI/4;
   var delta=((target-camGoal.az)%twoPi+Math.PI*3)%twoPi-Math.PI;
   camGoal.az+=delta; camGoal.elev=Math.PI/4; camGoal.dist=32; camTarget.set(0,0,0);
+  camZoomGoal=1;
   lookYGoal=1.0;
   markPreset('iso');
 });
