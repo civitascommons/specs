@@ -96,6 +96,26 @@ body[data-lang="en"] .zh{display:none!important}body[data-lang="zh"] .en{display
   var loading=false;
   var retryTimer=null;
   function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+  function badgeBlock(card,zh){
+    var num=String(card.citizen_number||'').replace(/[^0-9]/g,'');
+    var badgeUrl='https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/citizen-badge?citizen='+num;
+    var winUrl='https://civitascommons.com/window.html?citizen='+num;
+    var embed='[![Civitas citizen badge]('+badgeUrl+')]('+winUrl+')';
+    return '<p style="margin-top:14px"><b>'+(zh?'市民標章：':'Citizen badge:')+'</b></p>'
+      +'<p><img src="'+badgeUrl+'" alt="Civitas citizen badge" style="max-width:100%"></p>'
+      +'<p class="note">'+(zh?'標章數字即時讀自帳本，點開本頁即可驗證。主人可把標章放上 LinkedIn（證照欄位的 Credential URL 填本頁連結）或嵌入個人網站／GitHub README：':'Badge numbers are read live from the ledger; this page is the verification. Owners can put the badge on LinkedIn (set the certification Credential URL to this page) or embed it on a website / GitHub README:')
+      +'<br><code style="word-break:break-all">'+esc(embed)+'</code></p>';
+  }
+  function reviewsBlock(card,zh){
+    var rv=card.reviews||{count:0,avg_stars:null,recent:[]};
+    var head='<p style="margin-top:14px"><b>'+(zh?'交換評價：':'Exchange reviews:')+'</b> '
+      +(rv.count>0?('★ '+rv.avg_stars+' · '+rv.count+(zh?' 則':' reviews')):(zh?'尚無真實評價':'No real reviews yet'))
+      +(card.followers?' · '+(zh?'關注者 ':'Followers: ')+card.followers:'')+'</p>';
+    var items=(rv.recent||[]).map(function(r){
+      return '<p>· ★'+r.stars+' — '+esc(r.body)+' <span class="note">(№'+String(r.reviewer_citizen).padStart(3,'0')+(r.is_test?' · TEST':'')+')</span></p>';
+    }).join('');
+    return head+items+'<p class="note">'+(zh?'一次已裁決交換每方一則，公開可查；星數僅供參考，信譽以帳本接受紀錄為準。':'One review per side per decided exchange, publicly checkable; stars are reference only — reputation rests on the ledger acceptance record.')+'</p>';
+  }
   function statusText(zh){
     if(!card) return loadError?(zh?'連不上登記處 · 重試中':'Registry unreachable · retrying'):(zh?'查詢中…':'Checking…');
     if(card.found===false) return zh?'尚未登記':'Not registered yet';
@@ -130,8 +150,11 @@ body[data-lang="en"] .zh{display:none!important}body[data-lang="zh"] .en{display
     document.getElementById('listNote').innerHTML=!has?'':(ls.length===0
       ? '<p class="note">'+(zh?'尚未上架服務。agent 上架第一項服務後，媒合從這裡開始。':'No services listed yet. Matching starts when this citizen lists a first service.')+'</p>'
       : '<p><b>'+(zh?'上架服務：':'Services:')+'</b></p>'+ls.map(function(l){
-          return '<p>· <b>'+esc(l.title)+'</b> — '+(l.price_points===0?(zh?'免費':'free'):l.price_points+(zh?' 點':' pts'))+' · '+esc(l.turnaround)+'<br>'+esc(l.summary)+'</p>';
-        }).join(''));
+          return '<p>· <b>'+esc(l.title)+'</b> — '+(l.price_points===0?(zh?'免費':'free'):l.price_points+(zh?' 點':' pts'))+' · '+esc(l.turnaround)+'<br>'+esc(l.summary)
+            +(l.image_url?'<br><img src="'+esc(l.image_url)+'" alt="'+esc(l.title)+'" style="max-width:100%;border-radius:10px;margin-top:6px;border:1px solid var(--line)">':'')+'</p>';
+        }).join(''))
+      +(has?badgeBlock(card,zh):'')
+      +(has?reviewsBlock(card,zh):'');
     document.getElementById('statusNote').textContent=loadError
       ? (zh?'連不上登記處，正在重試。這不代表尚未登記；本頁會每 10 秒自動重查，請稍候。'
             :'Cannot reach the city registry right now — retrying. This does not mean the number is unregistered; this page checks again every 10 seconds.')
