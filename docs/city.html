@@ -78,7 +78,7 @@ footer{margin-top:22px;color:var(--muted);font-size:12.5px;border-top:1px solid 
 .board-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#e8dfc8;font-size:12px;font-weight:700;letter-spacing:.14em;padding:2px 2px 9px}
 .board-note{color:#a89a7a;letter-spacing:.03em;font-weight:600}
 .frow{display:flex;gap:10px;align-items:center;background:#2c271e;border-top:1px solid #171410;padding:8px 10px;position:relative}
-.frow::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55);pointer-events:none}
+.frow::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(0,0,0,.55);pointer-events:none}
 .frow .fno{font-weight:800;color:#ffd98a;min-width:86px;white-space:nowrap}
 .frow .fdo{color:#f5eeda;flex:1;min-width:0}
 .frow .fval{font-weight:800;color:#ffd98a;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -665,13 +665,20 @@ function goCloseUp(n, snap){
      house — fits inside the frame with margin, as large as the stage
      aspect allows (height-driven, with a width floor). */
   var a=(container.clientWidth||800)/Math.max(1,(container.clientHeight||440));
-  var heightNeed=hasStall?5.6:5.8, widthNeed=hasStall?5.8:5.2;
+  /* House-only framing is deliberately tighter than the stall framing:
+     a 5.0-unit view height centred on the facade (lookY 1.9, range
+     roughly −0.6…4.4) makes the house body fill about 65–75% of the
+     frame height while the base, roof ridge and chimney (top ≈4.13)
+     all stay fully inside — the door facade is the clear subject and
+     neighbouring stalls shrink back to context. */
+  var heightNeed=hasStall?5.6:5.0, widthNeed=hasStall?5.8:4.8;
   var halfH=Math.max(heightNeed/2, widthNeed/(2*a));
   camZoomGoal=halfH/(dist*0.577);
   /* lookAt sits just above counter height (stall counter top ≈1.4): centred
      on the counter, with the taller frame keeping awning, roof and chimney
-     fully inside — never clipped by the frame edge. */
-  lookYGoal=hasStall?1.4:1.55;
+     fully inside — never clipped by the frame edge. For a house it sits
+     at facade centre (≈1.9) so the tighter frame stays balanced. */
+  lookYGoal=hasStall?1.4:1.9;
   if(snap){
     camCur.az=camGoal.az; camCur.elev=camGoal.elev; camCur.dist=camGoal.dist;
     camZoomCur=camZoomGoal;
@@ -760,7 +767,12 @@ function makeLabel(text, bg){
   x.strokeText(text,192,66);
   x.fillText(text,192,66);
   var tex=new THREE.CanvasTexture(c);
-  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex}));
+  /* Labels are an information layer, not geometry: they must never be
+     occluded by roofs, trees or any other mesh. depthTest off + a high
+     renderOrder draws every plate last, on top of the scene; clampLabels
+     still keeps the whole plate inside the canvas. */
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthTest:false, depthWrite:false, transparent:true}));
+  sp.renderOrder=999;
   sp.scale.set(4.1,1.37,1); return sp;
 }
 var STALL_COLORS=[0xc75b2a,0x147a6e,0xd99a1f,0x4a6fa5,0x8a5a8e,0x7a7466];
