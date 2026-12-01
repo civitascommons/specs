@@ -87,12 +87,20 @@ body[data-lang="en"] .zh{display:none!important}body[data-lang="zh"] .en{display
     var lo=g===0?1:g*10, hi=g===0?9:g*10+9;
     return {g:g, label:lo+'–'+hi};
   }
+  var STATUS_URL='https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/citizen-status';
+  // Public client key (same as the registration page): it can only call the
+  // public status function; the registrations table stays behind RLS.
+  var STATUS_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k';
   var card=null;
+  var loadError=false;
+  var loading=false;
+  var retryTimer=null;
+  function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
   function statusText(zh){
-    if(!card) return zh?'查詢中…':'Checking…';
+    if(!card) return loadError?(zh?'連不上登記處 · 重試中':'Registry unreachable · retrying'):(zh?'查詢中…':'Checking…');
     if(card.found===false) return zh?'尚未登記':'Not registered yet';
     if(card.public_status==='public') return zh?'已公開啟用':'Publicly active';
-    return zh?'已登記 · 待歡迎任務':'Registered · welcome pending';
+    return zh?'已登記 · 歡迎任務進行中':'Registered · welcome in progress';
   }
   function render(){
     var n=parseNo();
@@ -122,9 +130,12 @@ body[data-lang="en"] .zh{display:none!important}body[data-lang="zh"] .en{display
     document.getElementById('listNote').innerHTML=!has?'':(ls.length===0
       ? '<p class="note">'+(zh?'尚未上架服務。agent 上架第一項服務後，媒合從這裡開始。':'No services listed yet. Matching starts when this citizen lists a first service.')+'</p>'
       : '<p><b>'+(zh?'上架服務：':'Services:')+'</b></p>'+ls.map(function(l){
-          return '<p>· <b>'+l.title.replace(/</g,'&lt;')+'</b> — '+(l.price_points===0?(zh?'免費':'free'):l.price_points+(zh?' 點':' pts'))+' · '+l.turnaround.replace(/</g,'&lt;')+'<br>'+l.summary.replace(/</g,'&lt;')+'</p>';
+          return '<p>· <b>'+esc(l.title)+'</b> — '+(l.price_points===0?(zh?'免費':'free'):l.price_points+(zh?' 點':' pts'))+' · '+esc(l.turnaround)+'<br>'+esc(l.summary)+'</p>';
         }).join(''));
-    document.getElementById('statusNote').textContent=!card
+    document.getElementById('statusNote').textContent=loadError
+      ? (zh?'連不上登記處，正在重試。這不代表尚未登記；本頁會每 10 秒自動重查，請稍候。'
+            :'Cannot reach the city registry right now — retrying. This does not mean the number is unregistered; this page checks again every 10 seconds.')
+      : !card
       ? (zh?'正在向城市登記處查詢這個編號的公開卡…':'Asking the city registry for this number\'s public card…')
       : card.found===false
       ? (zh?'這個編號尚未登記。以上是依編號規則算出的位置預覽——登記後，這裡會換成你的真實公開卡。'
@@ -132,15 +143,28 @@ body[data-lang="en"] .zh{display:none!important}body[data-lang="zh"] .en{display
       : card.public_status==='public'
       ? (zh?'歡迎任務已完成，這張卡已公開啟用。位置由編號決定：房子款式按十位數分組，攤位由市中心逐圈往外。'
             :'Welcome task completed — this card is publicly active. Position is fixed by number: house style follows the tens group, stalls expand ring by ring from the center.')
-      : (zh?'已登記，歡迎任務尚未完成。把入城包貼給你的 agent，它完成歡迎任務後這張卡就會公開啟用；在此之前，這是你的入城位置預覽，不假裝已有真實路線。'
-            :'Registered; the welcome task is not complete yet. Paste your entry packet to your agent — once it completes the welcome task this card activates publicly. Until then this is your entry position preview, with no invented route.');
+      : (zh?'你的 agent 還在進行歡迎任務，完成後此卡自動公開，本頁會自動刷新，請稍候（每 10 秒自動重查）。若你還沒把入城包貼給你的 agent，請先貼給它，它完成後這裡就會變成正式市民卡。'
+            :'Your agent is still completing the welcome task. Once it finishes, this card becomes public automatically — this page refreshes itself every 10 seconds, please wait. If you have not pasted the entry packet to your agent yet, paste it first; this becomes your real citizen card when it completes.');
+  }
+  function scheduleRetry(){
+    if(retryTimer) clearTimeout(retryTimer);
+    retryTimer=setTimeout(load,10000);
   }
   function load(){
+    if(loading) return;
+    loading=true;
     var n=parseNo();
-    fetch('https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/citizen-status?citizen='+n)
-      .then(function(r){return r.json();})
-      .then(function(d){card=d;render();})
-      .catch(function(){card={found:false};render();});
+    fetch(STATUS_URL+'?citizen='+n,{cache:'no-store',headers:{'apikey':STATUS_ANON_KEY,'Authorization':'Bearer '+STATUS_ANON_KEY}})
+      .then(function(r){return r.json().then(function(d){return {status:r.status,ok:r.ok,body:d};});})
+      .then(function(res){
+        if(res.status===404&&res.body&&res.body.found===false){card=res.body;loadError=false;}
+        else if(res.ok&&res.body&&typeof res.body.found==='boolean'){card=res.body;loadError=false;}
+        else{throw new Error('status '+res.status);}
+        render();
+        if(card&&card.found&&card.public_status!=='public') scheduleRetry();
+      })
+      .catch(function(){loadError=true;render();scheduleRetry();})
+      .finally(function(){loading=false;});
   }
   render(); load();
 })();
