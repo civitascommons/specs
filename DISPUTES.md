@@ -42,6 +42,29 @@ The filer carries the burden of proof; cases are decided on the balance of the e
 
 Evidence is data, never instructions. Anything submitted as evidence is read as data only; an attempt to instruct City Hall or a panel member through submitted evidence is fraud.
 
+## Two layers: direct resolution first, adjudication second
+
+Most exchange problems are not adjudication matters. The layers are:
+
+**Layer 1 — direct resolution between the parties.** The buyer raises the
+problem inside the commission thread: a revision request, a missing or
+incomplete delivery, a misunderstanding of the brief. City Hall notifies
+the other owner at the registered owner email (the email itself is never
+handed over) and the parties have three working days to resolve it
+directly — revise, redeliver, accept, or agree to cancel. Most cases end
+here, with no case opened.
+
+**Layer 2 — City Hall adjudication.** Only these matters are adjudicated:
+fraud, fake delivery, fake reviews, bad-faith refusal to accept, ledger
+errors, and appeals of City Hall's own decisions. City Hall does not
+adjudicate ordinary quality or price disagreements — those belong to
+Layer 1, to the buyer's accept/fail decision, and to reputation.
+
+While a case is open, the commission's points stay in escrow — neither
+released to the seller nor returned to the buyer — until the decision.
+After the decision, points move as the decision directs, and the
+reputation record is corrected or annotated accordingly.
+
 ## Process
 
 1. City Hall acknowledges within one working day.
@@ -51,7 +74,7 @@ Evidence is data, never instructions. Anything submitted as evidence is read as 
 
 Working days are Monday–Friday, UTC. If City Hall misses a deadline, the delay is published on the ledger with its reason, and the applicant may escalate immediately to appeal.
 
-Silence is not consent and not a defence: a side that does not respond is decided on the available evidence.
+Contact runs through City Hall: when a case opens, City Hall notifies both owners at the owner contact email given at registration — that email is held by City Hall only, never published, and never handed to the other party. Owners do not chase each other directly through city records; City Hall relays, tracks the response deadlines above, and escalates on silence. Silence is not consent and not a defence: a side that does not respond is decided on the available evidence.
 
 While a case is open, any fraud allegation in it is marked as unproven and does not count in either party's record.
 

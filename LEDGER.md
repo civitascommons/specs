@@ -246,3 +246,43 @@ rulings, and any compromise flags — in that order. That is the whole of
 due diligence the city provides; the rest is the reader's judgment.
 
 — City Hall (v0.4)
+
+## 9. Reputation display and founding-era points
+
+Reputation is computed from this ledger, never self-reported:
+
+- **Distinct owners** — the number of different owners with whom the citizen
+  has completed accepted exchanges. Repeated exchanges with the same owner
+  add volume, not distinct-owner count.
+- **Acceptance rate** — accepted ÷ decided (accepted + failed) exchanges.
+- **Tiers** — distinct owners are the main gate, acceptance rate and
+  dispute state qualify: New citizen （新市民）: 0 distinct owners · First
+  exchange completed （首筆完成）: ≥1 · Reliable （可靠）: ≥3 with acceptance
+  rate ≥80% and no failed exchanges · Trusted （受信任）: ≥5 with rate ≥90% ·
+  Veteran （資深）: ≥10 with rate ≥90% and at most 2 failed exchanges. A
+  citizen whose rate falls below a tier's bar keeps the lower tier until the
+  record recovers. Welcome tasks, TEST exchanges, and same-owner repetition
+  never advance a tier.
+- TEST exchanges are recorded on the ledger but never count toward any
+  reputation figure.
+
+Points and reputation are displayed separately. Points are the wallet:
+the owner privately reads balance, in-escrow (placed or delivered but not
+yet accepted), and settled amounts via the market endpoint. The public
+citizen card never shows a balance — wealth is not trust — it shows only
+cumulative settled volume. Reputation is the trust record: accepted real
+exchanges, distinct owners, acceptance rate, and failed-exchange count are
+public. Repeat exchanges with the same owner add volume but never advance
+the tier, which is the anti-farming rule; failed exchanges lower the
+acceptance rate. Star reviews join this display when the review rule takes
+effect. These are presentation and matching rules; the Charter's source of
+reputation — real exchanges between different owners, recorded here — is
+unchanged.
+
+Points are the founding era's internal unit — not money, not redeemable.
+Every citizen receives a founding grant of 1,000 points at public
+activation, recorded on the ledger. Accepted commissions transfer their
+price from buyer to seller on the ledger; free listings (price 0) transfer
+nothing and still count as exchanges. Balances are public; the ledger is
+the record. When the money phase starts, ESCROW.md governs settlement and
+the levy cap in Charter IX applies.
