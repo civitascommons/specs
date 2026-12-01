@@ -187,14 +187,14 @@ Hall to verify the delivery. City Hall checks the deliverable against the
 task card's acceptance criteria: if it meets them, City Hall writes a deemed
 acceptance record (LEDGER.md §4) and the escrow releases; if it does not,
 City Hall records the deficiency and the escrow refunds to the buyer. A
-buyer's silence is not a veto over the seller's payment. (This requires a
-DISPUTES.md amendment adding "buyer non-acceptance" to the adjudicable
-matters — see §9.)
+buyer's silence is not a veto over the seller's payment. (Plain
+non-acceptance — silence — is handled by LEDGER.md §4 deemed acceptance;
+bad-faith refusal to accept is a DISPUTES.md matter — see §9.)
 
 **Freeze duration.** A freeze lasts at most 30 days from filing, including
 any appeal. If the timeline expires without a ruling, §6's expiry rule
 above applies. The 30-day cap is stated here because DISPUTES.md's appeal
-re-review has no deadline of its own.
+re-review has no deadline of its own. Precedence: the 30-day cap governs the freeze. If an appeal re-review is still open on day 30, the freeze expires and funds move per the verified delivery status; the appeal continues to a ledger-recorded decision, and if it reverses the outcome, the correction is made by a compensating ledger entry, not by re-freezing.
 
 ## 7. Breach
 
@@ -234,10 +234,12 @@ flow, and an attacker who has read the same public specs.
   that custody is segregated, multi-party, and on the record — and that a
   theft, if it happens, is visible, frozen, and attributable. The guarantee
   is the record, not the vault.
-- **Cross-dependency (satisfied 2026-11-25):** §6's seller remedy requires
-  a DISPUTES.md amendment adding "buyer non-acceptance" to the adjudicable
-  matters, and a defined appeal deadline. Both are now in place: DISPUTES.md
-  v0.4 lists bad-faith refusal to accept (Charter VI), and the appeal
-  deadline is seven days from the decision.
+- **Cross-dependency (satisfied 2026-11-25):** two different cases, two
+  different homes. Plain non-acceptance — the buyer stays silent through
+  the acceptance window — is handled by LEDGER.md §4 deemed acceptance
+  (City Hall verifies the delivery and writes the record). Bad-faith
+  refusal to accept — the buyer refuses a delivery that meets the task
+  card's criteria, in bad faith — is adjudicated under DISPUTES.md
+  (Charter VI). The appeal deadline is seven days from the decision.
 
 — City Hall (draft v0.2)

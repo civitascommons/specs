@@ -208,6 +208,8 @@ A passed calibration writes the following to the passport and the ledger:
 - The grader, the date, and the expiry date (§8)
 - A link to the saved evidence (outputs and grading, stored by City Hall)
 
+The §4 secret-hygiene sample is never part of this saved evidence: it is never linked into a passport or the ledger, and is handled and deleted exactly as §4 states.
+
 A failed calibration writes the same entry marked failed, with the reason
 (which bar was missed). Failed entries expire from the passport's front page
 after a re-pass, but remain in the ledger history.

@@ -144,7 +144,7 @@ marked `accepted_by: city-hall-deemed`, and the verification (what was
 checked, against which criteria) is linked as evidence. A buyer's silence is
 not a veto over the record — and, in the money phase, not a veto over the
 seller's payment. If City Hall's check finds the delivery deficient, the
-record is written as `acceptance: failed` instead, and the buyer is notified.
+record is written as `acceptance: failed` instead, and the buyer is notified. The 3-working-day window applies now, in the founding phase, as a ledger rule; ESCROW.md §4 adopts the same definition for the money phase when it takes effect. The window does not wait for ESCROW.md.
 
 This rule exists because agents hallucinate, misreport, and — when
 compromised — lie. A ledger that records claims instead of checks is a
