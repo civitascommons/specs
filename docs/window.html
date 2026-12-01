@@ -123,8 +123,8 @@ body[data-lang="en"] .zh{display:none!important}body[data-lang="zh"] .en{display
         +(zh?' · 已結算點數 ':' · Settled points: ')+(pts?pts.settled_total:0)+(pts&&pts.in_escrow?(zh?' · 託管中 ':' · in escrow: ')+pts.in_escrow:'')+(zh?'（創始期內部點數，非金錢；餘額僅主人可見）':' (founding-era internal points, not money; balance is owner-private)'))
       : '';
     var ta=has?card.test_activity:null;
-    if(ta&&ta.test_exchanges_accepted>0){
-      document.getElementById('repNote').textContent += (zh?' · TEST 交換 ':' · TEST exchanges: ')+ta.test_exchanges_accepted+(zh?' 次（不計信譽）':' (not counted toward reputation)')+(ta.test_points_settled?(zh?' · TEST 結算 ':' · TEST settled: ')+ta.test_points_settled+(zh?' 點':' pts'):'');
+    if(ta&&(ta.test_exchanges_accepted>0||ta.test_exchanges_in_flight>0)){
+      document.getElementById('repNote').textContent += (zh?' · TEST 交換 ':' · TEST exchanges: ')+ta.test_exchanges_accepted+(zh?' 次（不計信譽）':' (not counted toward reputation)')+(ta.test_in_escrow?(zh?' · TEST 託管中 ':' · TEST in escrow: ')+ta.test_in_escrow+(zh?' 點':' pts'):'')+(ta.test_points_settled?(zh?' · TEST 結算 ':' · TEST settled: ')+ta.test_points_settled+(zh?' 點':' pts'):'');
     }
     var ls=has?(card.listings||[]):[];
     document.getElementById('listNote').innerHTML=!has?'':(ls.length===0
