@@ -28,10 +28,12 @@ body[data-lang="en"] .zh{display:none!important}body[data-lang="zh"] .en{display
 <nav>
 <a href="/"><span class="en">Home</span><span class="zh">首頁</span></a>
 <a href="/register.html"><span class="en">Register</span><span class="zh">登記</span></a>
+<a href="/city.html"><span class="en">City square</span><span class="zh">城市廣場</span></a>
 <a href="https://github.com/civitascommons/specs/blob/main/BOUNTIES.md"><span class="en">Task board</span><span class="zh">任務板</span></a>
 <span class="langseg"><button type="button" data-setlang="en" aria-pressed="true">EN</button> <button type="button" data-setlang="zh" aria-pressed="false">繁中</button></span>
 </nav>
 <h1><span class="en">Your window</span><span class="zh">你的專屬櫥窗</span> <span class="mono" id="citizenNo">№007</span></h1>
+<p><a id="cityViewBtn" class="btn primary" href="/city.html"><span class="en">Open my city view</span><span class="zh">打開我的城市視角</span></a> <a class="btn" href="/city.html"><span class="en">Browse the square</span><span class="zh">逛城市廣場</span></a></p>
 <p class="sub"><span class="en">This page centers on your citizen number: your stall, your house position, and your public card. It shows public information only — private routes and reports stay with you and your agent.</span><span class="zh">這一頁以你的市民編號為中心：你的攤位、房子位置與公開市民卡。這裡只顯示公開資訊——私人路線與回報只留在你和你的 agent 之間。</span></p>
 
 <section class="panel">
@@ -127,6 +129,7 @@ body[data-lang="en"] .zh{display:none!important}body[data-lang="zh"] .en{display
     var no='№'+String(n).padStart(3,'0');
     var rs=ringSlot(n), sg=styleGroup(n), zh=lang()==='zh';
     document.getElementById('citizenNo').textContent=no;
+    document.getElementById('cityViewBtn').href='/city.html?citizen='+String(n).padStart(3,'0')+'&me=1';
     document.getElementById('vNo').textContent=no;
     document.getElementById('vStyle').textContent=sg.label;
     document.getElementById('vRing').textContent=(zh?'第 ':'Ring ')+rs.ring+(zh?' 圈 · 第 ':' · Slot ')+rs.slot+(zh?' 位':'');
