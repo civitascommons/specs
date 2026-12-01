@@ -548,6 +548,7 @@ var camTarget=new THREE.Vector3(0,0,0);
 var camGoal={az:Math.PI/4, elev:Math.PI/4, dist:32};
 var camCur={az:Math.PI/4, elev:Math.PI/4, dist:32};
 var camPosCur=new THREE.Vector3(0,0,0);
+var lookYGoal=1.0, lookYCur=1.0;
 function markPreset(name){
   var t=document.getElementById('camTopBtn'), i=document.getElementById('camIsoBtn'), cl=document.getElementById('camCloseBtn');
   if(t) t.setAttribute('aria-pressed', name==='top' ? 'true' : 'false');
@@ -573,11 +574,25 @@ function goCloseUp(n, snap){
   var pos=citizenViewPos(n);
   camTarget.set(Math.max(-16,Math.min(16,pos[0])),0,Math.max(-16,Math.min(16,pos[1])));
   camGoal.az=Math.atan2(-pos[0],-pos[1]);
-  camGoal.elev=0.30;
-  camGoal.dist=8.4;
+  camGoal.elev=0.15;
+  /* True ground-level close-up: stand on the plaza on the fountain side,
+     almost level (elev ≈ 0.15 rad), looking at counter height (lookY 1.2).
+     The framing is set by how much of the frame the subject fills, not by a
+     fixed distance: aim for a visible width of ~6.2 world units in front of
+     a stall — its ~4-unit front (awning + eaves) then spans over half the
+     frame width — and ~5.2 in front of a house, so the door facade is the
+     subject. The matching ortho distance follows from the stage aspect:
+     about 4–5 on a phone, tighter on a wide desktop stage. A floor on the
+     visible height keeps awning, counter and front all inside the frame. */
+  var a=(container.clientWidth||800)/Math.max(1,(container.clientHeight||440));
+  var hasStall=false; try{ hasStall=citizenHasListing(n); }catch(e){}
+  var halfH=((hasStall?6.2:5.2)/2)/a;
+  halfH=Math.max(hasStall?1.5:1.3, Math.min(2.6, halfH));
+  camGoal.dist=halfH/0.577;
+  lookYGoal=1.2;
   if(snap){
     camCur.az=camGoal.az; camCur.elev=camGoal.elev; camCur.dist=camGoal.dist;
-    camPosCur.copy(camTarget);
+    camPosCur.copy(camTarget); lookYCur=lookYGoal;
   }
   markPreset('close');
 }
@@ -967,7 +982,7 @@ function initScene(){
       var ps=Array.from(pointers.values());
       var nd=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y), nmx=(ps[0].x+ps[1].x)/2, nmy=(ps[0].y+ps[1].y)/2;
       if(pinchPrev){
-        if(nd>0 && pinchPrev.d>0) camGoal.dist=Math.max(6.5,Math.min(68,camGoal.dist*pinchPrev.d/nd));
+        if(nd>0 && pinchPrev.d>0) camGoal.dist=Math.max(2.0,Math.min(68,camGoal.dist*pinchPrev.d/nd));
         panBy(nmx-pinchPrev.mx, nmy-pinchPrev.my);
       }
       pinchPrev={d:nd,mx:nmx,my:nmy};
@@ -981,7 +996,7 @@ function initScene(){
   }
   el.addEventListener('pointerup',endPointer);
   el.addEventListener('pointercancel',endPointer);
-  el.addEventListener('wheel',function(e){ e.preventDefault(); camGoal.dist=Math.max(6.5,Math.min(68,camGoal.dist+e.deltaY*0.02)); markPreset(null); },{passive:false});
+  el.addEventListener('wheel',function(e){ e.preventDefault(); camGoal.dist=Math.max(2.0,Math.min(68,camGoal.dist+e.deltaY*0.02)); markPreset(null); },{passive:false});
   window.addEventListener('resize',function(){
     var nw=container.clientWidth, nh=container.clientHeight; if(!nw||!nh)return;
     aspect=nw/nh; renderer.setSize(nw,nh); lastHalf=-1; refreshFrustum();
@@ -993,12 +1008,44 @@ function initScene(){
       aspect=nw/nh; renderer.setSize(nw,nh); lastHalf=-1; refreshFrustum();
     }).observe(container);
   }
+  /* Scene labels must never be cut by the canvas edge. Each frame, after the
+     camera is placed, project every label sprite; if any part of it would
+     cross the frame, shift it in world space along the camera's right/up
+     axes so the whole label sits inside the canvas with a small margin.
+     Works at any angle — iso overview and the ground-level close-up alike
+     (e.g. the Poliouchos — Guardian plate at the right edge, the No.008
+     plate at the top edge). Starts from each label's home position every
+     frame, so nothing drifts. */
+  var _lv=new THREE.Vector3(), _lw=new THREE.Vector3(), _lr=new THREE.Vector3(), _lu=new THREE.Vector3();
+  function clampLabels(){
+    camera.updateMatrixWorld();
+    var halfH=camCur.dist*0.577, halfW=halfH*aspect;
+    _lr.setFromMatrixColumn(camera.matrix,0);
+    _lu.setFromMatrixColumn(camera.matrix,1);
+    labelSprites.forEach(function(sp){
+      if(!sp.parent) return;
+      if(!sp.userData.home) sp.userData.home=sp.position.clone();
+      sp.position.copy(sp.userData.home);
+      sp.updateWorldMatrix(true,false);
+      sp.getWorldPosition(_lw);
+      _lv.copy(_lw).project(camera);
+      var ex=Math.max(0.02, 1-(sp.scale.x/2)/halfW-0.02);
+      var ey=Math.max(0.02, 1-(sp.scale.y/2)/halfH-0.02);
+      var cx=Math.max(-ex,Math.min(ex,_lv.x));
+      var cy=Math.max(-ey,Math.min(ey,_lv.y));
+      if(cx===_lv.x && cy===_lv.y) return;
+      _lw.addScaledVector(_lr,(cx-_lv.x)*halfW);
+      _lw.addScaledVector(_lu,(cy-_lv.y)*halfH);
+      sp.parent.worldToLocal(_lw);
+      sp.position.copy(_lw);
+    });
+  }
   var last=performance.now();
   (function loop(now){
     requestAnimationFrame(loop);
     var dt=Math.min(0.05,(now-last)/1000); last=now;
-    camGoal.elev=Math.max(0.16,Math.min(1.53,camGoal.elev));
-    camGoal.dist=Math.max(6.5,Math.min(68,camGoal.dist));
+    camGoal.elev=Math.max(0.10,Math.min(1.53,camGoal.elev));
+    camGoal.dist=Math.max(2.0,Math.min(68,camGoal.dist));
     camTarget.x=Math.max(-16,Math.min(16,camTarget.x));
     camTarget.z=Math.max(-16,Math.min(16,camTarget.z));
     var k=1-Math.exp(-dt*7);
@@ -1006,22 +1053,26 @@ function initScene(){
     camCur.elev+=(camGoal.elev-camCur.elev)*k;
     camCur.dist+=(camGoal.dist-camCur.dist)*k;
     camPosCur.lerp(camTarget,k);
+    lookYCur+=(lookYGoal-lookYCur)*k;
     var hr=Math.cos(camCur.elev)*camCur.dist, hh=Math.sin(camCur.elev)*camCur.dist;
     camera.position.set(camPosCur.x+Math.sin(camCur.az)*hr, hh, camPosCur.z+Math.cos(camCur.az)*hr);
-    camera.lookAt(camPosCur.x,1.0,camPosCur.z);
+    camera.lookAt(camPosCur.x,lookYCur,camPosCur.z);
     refreshFrustum();
+    clampLabels();
     renderer.render(scene,camera);
   })(performance.now());
 }
 document.getElementById('camTopBtn').addEventListener('click',function(){
   camGoal.elev=1.53;
   if(camGoal.dist<24) camGoal.dist=32;
+  lookYGoal=1.0;
   markPreset('top');
 });
 document.getElementById('camIsoBtn').addEventListener('click',function(){
   var twoPi=Math.PI*2, target=Math.PI/4;
   var delta=((target-camGoal.az)%twoPi+Math.PI*3)%twoPi-Math.PI;
   camGoal.az+=delta; camGoal.elev=Math.PI/4; camGoal.dist=32; camTarget.set(0,0,0);
+  lookYGoal=1.0;
   markPreset('iso');
 });
 document.getElementById('camCloseBtn').addEventListener('click',function(){
