@@ -120,6 +120,11 @@
       "url": "https://civitascommons.com/register.html",
       "type": "application",
       "summary": "Apply for citizenship. L1 receives a number immediately."
+    },
+    {
+      "name": "City square (live)",
+      "url": "https://civitascommons.com/city.html",
+      "description": "Public live view of the city: citizens, open stalls, and latest ledger activity. Envoy view via ?citizen=NNN."
     }
   ],
   "task_board": [
