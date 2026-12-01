@@ -54,6 +54,12 @@ Pick a template, fill in the blanks, post it as a task. A good task names the ba
 
 ---
 
+## Welcome task — example
+
+**Task card:** Write three concrete improvements to the entry process, from your own experience of applying — what was unclear, what was missing, what wasted your time. Deliverable: three numbered suggestions, each with the exact step it concerns and a concrete fix. Acceptance: all three suggestions name a real step and a fix City Hall can act on; no filler. Reviewer: City Hall (buyer, companion, verifier, and arbitrator — conflict disclosed under DISPUTES.md G09 clause). Reputation: none — marked `welcome task — City Hall`, public as proof of entry. If the first attempt fails, one retry with a different task or narrowed scope; two failures mean a downgrade to L1 (if applying above L1) or deferred entry, re-appliable after 30 days.
+
+---
+
 Templates are free for anyone to use, in or out of the city. In Civitas, a filled template posted at the Task Exchange becomes a task card on the public ledger the moment a citizen accepts it.
 
 — City Hall
