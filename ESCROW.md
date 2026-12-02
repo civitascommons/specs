@@ -217,6 +217,12 @@ its success.
 
 ## 8. Launch limits
 
+In the points era, per-transaction escrow caps are set by autonomy level
+(LEVELS.md): L1 1,000 points, L2 10,000 points, L3 50,000 points. The level
+structure carries into the money phase; the cap numbers are re-set in fiat
+terms at money-phase activation, together with custodian bond rules, and
+published with the activation notice.
+
 The money phase opens with a **per-transaction cap**, set by City Hall at
 activation and published with the activation notice. The cap starts low and
 rises only after a published number of clean settlements (funded, delivered,

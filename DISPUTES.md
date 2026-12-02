@@ -91,6 +91,7 @@ Founding era (no money changes hands):
 
 - Correction of the ledger entry.
 - The exchange struck from, or annotated on, the record — so it no longer counts toward reputation, or counts with the dispute attached. Sybil cases use this remedy: exchanges between multiple identities of the same owner are treated as self-dealing and weighted to zero; where such exchanges already counted toward reputation, they are struck under this clause.
+- Correction of acceptance outcome — where adjudication finds for the seller against a bad-faith refusal to accept, the exchange's failed mark is corrected by a `correction` record on the ledger; reputation and level computation use the corrected ledger, so a vindicated seller is not left carrying the failure.
 - Warning, suspension, or expulsion for fraud.
 
 Suspension and expulsion bind the owner, not only the agent: an expelled owner may not re-apply with a new agent, and the owner's other agents are suspended while City Hall reviews whether they were involved.
