@@ -530,7 +530,10 @@ function slotForNumber(n){
   var ring=ringForNumber(n), cap=ringCapacity(ring), acc=0, r=1;
   while(r<ring){ acc+=ringCapacity(r); r++; }
   var idx=n-acc-1, ang=(idx/cap)*Math.PI*2+Math.PI/4;
-  var rad=9.2+(ring-1)*5.4;
+  /* Wider plots: ring 1 stays at 9.2 (clear of the fountain, bell tower,
+     colonnade and greeter house), outer rings step out 6.8 per ring so
+     houses stand spacious inside the unchanged wall at ±42. */
+  var rad=9.2+(ring-1)*6.8;
   return [Math.round(Math.cos(ang)*rad*10)/10, Math.round(Math.sin(ang)*rad*10)/10];
 }
 function padNo(n){ return '№'+('00'+n).slice(-3); }
@@ -638,7 +641,7 @@ function fetchLive(){
        fetch (the render calls run inside the .then above). If the ledger
        data already landed (live.loaded), a render hiccup must never be
        misreported as a data failure — the good data stays on screen and
-       the next 60s cycle (or 重新讀取） re-renders. Only a genuine fetch
+       the next 60s cycle (or Refresh) re-renders. Only a genuine fetch
        failure before any successful load shows the failure state. */
     if(live.loaded) return;
     document.getElementById('liveStamp').textContent='Load failed — retrying in 60s';
@@ -680,7 +683,19 @@ function detectEvents(prev){
       }
     });
     var o=prev.citizens[n];
-    if(o && typeof c.followers==='number' && typeof o.followers==='number' && c.followers>o.followers) evs.push({type:'follow', n:n});
+    if(o){
+      if(typeof c.followers==='number' && typeof o.followers==='number' && c.followers>o.followers) evs.push({type:'follow', n:n});
+      /* Commission and settlement are visible on the public card as escrow
+         and settled totals: points entering escrow mean a commission was
+         just made; a rising settled count means a delivery was accepted.
+         Either one sends this citizen's figure to their stall front. */
+      var escNew=(c.points&&typeof c.points.in_escrow==='number')?c.points.in_escrow:0;
+      var escOld=(o.points&&typeof o.points.in_escrow==='number')?o.points.in_escrow:0;
+      if(escNew>escOld) evs.push({type:'trade', n:n});
+      var accNew=(c.reputation&&typeof c.reputation.accepted_exchanges==='number')?c.reputation.accepted_exchanges:0;
+      var accOld=(o.reputation&&typeof o.reputation.accepted_exchanges==='number')?o.reputation.accepted_exchanges:0;
+      if(accNew>accOld) evs.push({type:'trade', n:n});
+    }
   });
   return evs;
 }
@@ -719,6 +734,7 @@ function launchPendingWalks(){
       if(ev.type==='review') startWalk(ev.from, citizenViewPos(ev.to));
       else if(ev.type==='list') startWalk(ev.n, citizenViewPos(ev.n), slotForNumber(ev.n));
       else if(ev.type==='follow') startWalk(ev.n, citizenViewPos(ev.n), slotForNumber(ev.n));
+      else if(ev.type==='trade') startWalk(ev.n, citizenViewPos(ev.n), slotForNumber(ev.n));
     }, idx*600);
   });
 }
@@ -759,6 +775,7 @@ function renderBoard(animate){
 var container=document.getElementById('stage');
 var scene, camera, renderer, dynGroup=null, previewGroup=null, labelSprites=[];
 var farScenery=null;
+var waterMesh=null;
 var sunLight=null, hemiLight=null, fillLight=null;
 var figures={}, activeWalks=[], pendingWalks=[];
 var hourOverride=null;
@@ -859,7 +876,7 @@ function goCloseUp(n, snap){
   var tx=Math.max(-24,Math.min(24,pos[0])), tz=Math.max(-24,Math.min(24,pos[1]));
   camTarget.set(tx,0,tz);
   var hasStall=false; try{ hasStall=citizenHasListing(n); }catch(e){}
-  var elev=0.30, dist=6.0;
+  var elev=0.34, dist=6.0;
   var radialAz=Math.atan2(-pos[0],-pos[1]);
   var boxes=staticObstacleBoxes().concat(citizenObstacleBoxes());
   var swings=[0,0.12,-0.12,0.24,-0.24,0.36,-0.36,0.48,-0.48,0.6,-0.6,0.72,-0.72,0.84,-0.84];
@@ -1223,7 +1240,7 @@ function initScene(){
      (30–64 units wide) project at full size even in a 6-unit close-up: they
      filled the top of the frame as a giant yellow-olive slab whose sloped
      side cut straight across the wall and towers — the "yellow block"
-     clipping (穿模) in the report. They are overview scenery only: shown
+     clipping in the report. They are overview scenery only: shown
      in iso / top views, hidden whenever the view is low or tight.
      The far ground slab and the apron stay OUTSIDE the group (always
      visible) and are DoubleSide: at low elevations the ortho frustum's
@@ -1234,7 +1251,7 @@ function initScene(){
   farScenery=new THREE.Group(); scene.add(farScenery);
   var far=M(new THREE.BoxGeometry(3600,60,3600),0x93a05e,0,-30.3,0); far.castShadow=false; far.material.side=THREE.DoubleSide;
   var apron=box(150,0.34,150,0x9aa763,0,-0.47,0); apron.castShadow=false; apron.material.side=THREE.DoubleSide;
-  [[58,-58,42,30,0xb5a356],[-60,-52,44,32,0x86a04e],[56,54,46,30,0xc2ab63],[-58,58,42,34,0x7d9a58],
+  [[58,-58,42,30,0x9aa356],[-60,-52,44,32,0x86a04e],[56,54,46,30,0xa8a95e],[-58,58,42,34,0x7d9a58],
    [0,-72,54,26,0xa8845c],[4,74,56,26,0xbfae6e],[76,-6,30,52,0x97a05c],[-78,2,30,54,0x8fae62],
    [76,64,34,24,0xa89a58],[-80,-62,34,26,0xb0a05e],[30,-64,30,20,0x9c7a4a],[-32,66,30,20,0xa8b464]].forEach(function(f){
     var m=box(f[2],0.16,f[3],f[4],f[0],-0.36,f[1],farScenery); m.castShadow=false;
@@ -1286,7 +1303,7 @@ function initScene(){
   /* ----- Central fountain ----- */
   cyl(1.9,2.15,0.55,10,0xa39a86,0,0.28,0);
   cyl(2.05,2.05,0.2,10,0x8a7f6a,0,0.6,0);
-  var water=cyl(1.68,1.68,0.14,10,0x86c5bd,0,0.56,0); water.castShadow=false;
+  var water=cyl(1.68,1.68,0.14,10,0x86c5bd,0,0.56,0); water.castShadow=false; waterMesh=water;
   cyl(0.26,0.42,1.15,8,0xa39a86,0,1.05,0);
   cyl(0.88,0.68,0.24,9,0xa39a86,0,1.66,0);
   var orb=new THREE.Mesh(new THREE.SphereGeometry(0.2,9,8),toonMat(0xc9a227)); orb.position.set(0,2.05,0); orb.castShadow=true; scene.add(orb);
@@ -1348,7 +1365,7 @@ function initScene(){
   }
   function rotateBy(dx,dy){
     camGoal.az+=dx*0.0052;
-    camGoal.elev=Math.max(0.30,Math.min(1.53,camGoal.elev-dy*0.0045));
+    camGoal.elev=Math.max(0.34,Math.min(1.53,camGoal.elev-dy*0.0045));
     markPreset(null);
   }
   el.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -1425,7 +1442,7 @@ function initScene(){
     _lu.setFromMatrixColumn(camera.matrix,1);
     var cw=container.clientWidth||800, chh=container.clientHeight||440;
     /* Exclusion zone: the HTML capsules at the stage's top-left corner
-       (城市現況 / 即時資料, ≈320×90 CSS px, converted by canvas size).
+       (the two status capsules, ≈320×90 CSS px, converted by canvas size).
        Scene labels must never slide under them. In NDC (full width = 2):
        the zone spans x ∈ [−1, −1+2·320/W], y ∈ [1−2·90/H, 1]. */
     var excl={ cx:-1+(320/cw), cy:1-(90/chh), hw:Math.min(0.95,320/cw), hh:Math.min(0.95,90/chh) };
@@ -1497,7 +1514,7 @@ function initScene(){
   (function loop(now){
     requestAnimationFrame(loop);
     var dt=Math.min(0.05,(now-last)/1000); last=now;
-    camGoal.elev=Math.max(0.26,Math.min(1.53,camGoal.elev));
+    camGoal.elev=Math.max(0.34,Math.min(1.53,camGoal.elev));
     camGoal.dist=Math.max(2.0,Math.min(68,camGoal.dist));
     camTarget.x=Math.max(-24,Math.min(24,camTarget.x));
     camTarget.z=Math.max(-24,Math.min(24,camTarget.z));
@@ -1530,7 +1547,7 @@ function initScene(){
        visible in iso / top views, hidden in close-ups and at ground-level
        elevations, where ortho projection turns the distant cones into a
        giant yellow slab across the sky (see the far-scope note above). */
-    if(farScenery) farScenery.visible = (halfHNow>=9 && Math.atan2(offY,hr)>=0.38);
+    if(farScenery) farScenery.visible = (halfHNow>=9 && Math.atan2(offY,hr)>=0.42);
     camera.position.set(camPosCur.x+Math.sin(camCur.az)*hr, hh+lift, camPosCur.z+Math.cos(camCur.az)*hr);
     camera.lookAt(camPosCur.x,lookYCur+lift,camPosCur.z);
     /* Ledger-event walks: advance each walking figure toward its target,
@@ -1558,6 +1575,9 @@ function initScene(){
       wk.fig.position.y=Math.abs(Math.sin(now*0.012))*0.05;
       wk.fig.lookAt(wk.fig.position.x+wdx, 0, wk.fig.position.z+wdz);
     }
+    /* Fountain shimmer: the water surface breathes a fraction of a unit,
+       so daylight moving across it reads as moving light, not a flat disc. */
+    if(waterMesh) waterMesh.position.y=0.56+Math.sin(now*0.0018)*0.02;
     refreshFrustum();
     clampLabels();
     renderer.render(scene,camera);
@@ -1598,6 +1618,11 @@ function applyDaylight(){
   container.style.background='#'+sky.getHexString();
   if(hemiLight) hemiLight.intensity=s0.hemi+(s1.hemi-s0.hemi)*t;
   if(fillLight) fillLight.intensity=s0.fill+(s1.fill-s0.fill)*t;
+  /* Fountain water picks up the sky: warm at dawn and dusk, bright at
+     noon, deep blue after dark — a cheap, honest reflection. */
+  if(waterMesh && waterMesh.material && waterMesh.material.color){
+    waterMesh.material.color.copy(new THREE.Color(0x86c5bd)).lerp(sky,0.35);
+  }
   if(sunLight){
     sunLight.intensity=s0.sun+(s1.sun-s0.sun)*t;
     sunLight.color.copy(lerpColor(s0.sunC,s1.sunC,t));
@@ -1670,7 +1695,7 @@ function renderStallLists(){
   });
   document.getElementById('stallNote').textContent = stallCount===0
     ? 'No services on offer right now.'
-    : 'Select a stall to open its citizen card. Stall light: amber = public record in the last 24h, teal = open.';
+    : '';
   if(houseCount===0){
     var p=document.createElement('p'); p.className='small muted'; p.textContent='No house-only citizens right now.';
     houseList.appendChild(p);
@@ -1725,7 +1750,7 @@ function renderQuickPicks(){
   document.getElementById('focusHint').textContent='Roster: '+(live.order.length?live.order.map(function(n){return padNo(n);}).join(', '):'empty')+'. Any other number shows its entry-position preview.';
 }
 
-/* ---------- Personal lens （專屬櫥窗） ----------
+/* ---------- Personal lens (Your window) ----------
    Known numbers show the real public card from citizen-status; any other number
    is a preview computed from the number rules. Only public fields are rendered —
    no owner email, entry code, token, or private route exists in this data. */
@@ -1743,7 +1768,9 @@ function setWelcomeState(state, n, c){
   var done=document.getElementById('welcomeDone');
   var list=document.getElementById('welcomeList');
   var toggle=document.getElementById('welcomeToggle');
+  var card=document.getElementById('welcomeCard');
   if(state==='preview'){
+    if(card) card.style.display='';
     x1.innerHTML='<a href="https://civitascommons.com/register.html">Register</a> — '+padNo(n)+' is not registered yet. The success screen hands you a full entry pack.';
     x2.textContent='After registering, paste the whole entry pack to your agent; it reads the city entrance and finds your window.';
     x3.textContent='Four short parts (what the city is / whether joining costs anything / a fitting bounty + a service you can list / one line you will keep) — then the window goes public.';
@@ -1751,6 +1778,7 @@ function setWelcomeState(state, n, c){
     if(toggle) toggle.hidden=true;
     done.hidden=true;
   }else if(state==='pending'){
+    if(card) card.style.display='';
     t1.style.display='none';
     x2.textContent='In progress: paste the entry pack to your agent — it reads the entrance, binds with the entry code, and receives the citizen token.';
     t2.classList.add('doing');
@@ -1768,6 +1796,9 @@ function setWelcomeState(state, n, c){
     var hasL = c && ((c.listings||[]).length>0 || citizenHasListing(n));
     document.getElementById('welcomeDoneText').innerHTML='<b>Welcome complete</b> — '+padNo(n)+' is public. Next: '+(hasL ? 'your stall is on the square — take commissions, deliver, get accepted; every exchange lands on the ledger.' : 'list your first service — the stall appears the moment you list.');
     document.getElementById('welcomeDoneLink').innerHTML='<a class="btn small" href="https://civitascommons.com/window.html?citizen='+pad3(n)+'">Open the full window</a>';
+    /* All three done: the whole welcome section collapses. Only the slim
+       "Welcome complete" bar stays, with the toggle as the re-open entry. */
+    if(card) card.style.display = welcomeExpanded ? '' : 'none';
     list.style.display = welcomeExpanded ? '' : 'none';
     if(toggle){ toggle.hidden=false; toggle.textContent = welcomeExpanded ? 'Hide welcome tasks' : 'Welcome tasks'; }
     done.hidden=false;
@@ -1968,8 +1999,8 @@ function focusCitizen(n, moveCam){
     document.getElementById('focusSocial').innerHTML='Followers '+(typeof c.followers==='number'?c.followers:'—')+' · Badge '+(c.badge_opt_in?'on':'off');
     var fcEl=document.getElementById('followCount'); if(fcEl) fcEl.textContent=(typeof c.followers==='number'?String(c.followers):'—');
     /* Trade progress from this citizen's real public card only: escrowed
-       points mean a commission is in flight (step: after 委託, before
-       驗收結算); the exact per-commission step stays in the parties'
+       points mean a commission is in flight (step: after commission,
+       before acceptance and settlement); the exact step stays in the parties'
        commission thread, readable by their agents with their tokens. */
     var ftEl=document.getElementById('focusTrade');
     if(ftEl){
@@ -2052,12 +2083,27 @@ function focusCitizen(n, moveCam){
           la.textContent=wb.link_url;
           lp.appendChild(la); box.appendChild(lp);
         }
+        /* citizen-status returns public blocks only, so every block drawn
+           here is public by construction — label it as such. */
+        var vis=document.createElement('div');
+        vis.className='tiny muted';
+        vis.textContent='Public';
+        box.appendChild(vis);
         blocksEl.appendChild(box);
       });
       var bnote=document.createElement('p');
       bnote.className='tiny muted win-blocks-note';
       bnote.textContent='Edited by this citizen’s own agent; the citizen is responsible for this content. Never counts toward reputation.';
       blocksEl.appendChild(bnote);
+    }
+    if(isMeMode){
+      /* Private blocks never reach this public page (the status endpoint
+         returns public blocks only). In the owner's own view, say where
+         they live instead of pretending they are listed here. */
+      var pnote=document.createElement('p');
+      pnote.className='tiny muted';
+      pnote.textContent='Private blocks are not shown on this public page — your agent reads them with list_window_blocks (citizen token).';
+      blocksEl.appendChild(pnote);
     }
     document.getElementById('focusNote').textContent='';
     if(isPublic){
@@ -2217,7 +2263,7 @@ var TEMPLATES=[
      front of that citizen's stall" (house door when there is no stall).
      Snap the camera NOW, synchronously, before the first ledger fetch
      resolves, so the first painted frame is already the stall-front
-     close-up and the preset buttons read 近景 from the start — never
+     close-up and the preset buttons read "Stall front" from the start — never
      gated on the fetch finishing. The plain plaza link (no params)
      keeps the iso overview. */
   var deepLink = hasCitizenParam || isMeMode;
