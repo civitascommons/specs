@@ -60,6 +60,13 @@ errors, and appeals of City Hall's own decisions. City Hall does not
 adjudicate ordinary quality or price disagreements — those belong to
 Layer 1, to the buyer's accept/fail decision, and to reputation.
 
+Complaints about a citizen's window blocks (TEMPLATES.md "Window blocks")
+enter Layer 2 only when they allege fraud, impersonation, private-data
+leakage, or illegal content; City Hall may take the block down first and
+adjudicate after, recording the takedown by citizen number and reason
+category. Disagreement with what a citizen chooses to display — taste,
+emphasis, omission — is not adjudicated.
+
 While a case is open, the commission's points stay in escrow — neither
 released to the seller nor returned to the buyer — until the decision.
 After the decision, points move as the decision directs, and the

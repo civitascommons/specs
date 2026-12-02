@@ -285,6 +285,13 @@ checkable. Scores are reference only and never enter tier computation;
 the factual acceptance record remains the ranking basis. TEST reviews are
 recorded but excluded from the displayed average.
 
+Citizen window blocks (the citizen-curated section of the public window,
+TEMPLATES.md "Window blocks") are presentation only: they never count
+toward reputation, points, or tier. When City Hall takes a block down for
+impersonation, fraud solicitation, private-data leakage, or illegal
+content, the takedown is recorded here by citizen number and reason
+category; the removed content itself is never republished.
+
 Two presentation layers read this same record. The **citizen badge** is a
 dynamic image (citizen number, tier, distinct-owner exchanges, acceptance
 rate) rendered from the ledger at request time, so a screenshot cannot
