@@ -660,25 +660,65 @@ function goCloseUp(n, snap){
     dist+=0.25; P2=camPosFor(tx,tz,az,elev,dist); guard++;
   }
   camGoal.az=az; camGoal.elev=elev; camGoal.dist=dist;
-  /* Framing, decoupled from the standing distance: the whole subject —
-     awning, counter and roof for a stall; the full door facade for a
-     house — fits inside the frame with margin, as large as the stage
-     aspect allows (height-driven, with a width floor). */
+  /* Framing, decoupled from the standing distance: the ortho frustum scale
+     (camZoom) is solved from the subject, not from the standing distance. */
   var a=(container.clientWidth||800)/Math.max(1,(container.clientHeight||440));
-  /* House-only framing is deliberately tighter than the stall framing:
-     a 5.0-unit view height centred on the facade (lookY 1.9, range
-     roughly −0.6…4.4) makes the house body fill about 65–75% of the
-     frame height while the base, roof ridge and chimney (top ≈4.13)
-     all stay fully inside — the door facade is the clear subject and
-     neighbouring stalls shrink back to context. */
-  var heightNeed=hasStall?5.6:5.0, widthNeed=hasStall?5.8:4.8;
-  var halfH=Math.max(heightNeed/2, widthNeed/(2*a));
-  camZoomGoal=halfH/(dist*0.577);
-  /* lookAt sits just above counter height (stall counter top ≈1.4): centred
-     on the counter, with the taller frame keeping awning, roof and chimney
-     fully inside — never clipped by the frame edge. For a house it sits
-     at facade centre (≈1.9) so the tighter frame stays balanced. */
-  lookYGoal=hasStall?1.4:1.9;
+  if(hasStall){
+    /* Stall framing (unchanged — this is the framing that already passes
+       on the stall page): awning, counter and roof inside a 5.6-unit view
+       height, lookAt just above counter height (counter top ≈1.4). */
+    var halfHs=Math.max(5.6/2, 5.8/(2*a));
+    camZoomGoal=halfHs/(dist*0.577);
+    lookYGoal=1.4;
+  }else{
+    /* House framing is MEASURED, not guessed. The previous version picked
+       a fixed 5.0-unit view height plus a 4.8-unit width floor with
+       context margins baked in; on the verifying canvas the width term
+       (driven by the actual canvas aspect) inflated the effective view
+       height to ≈7.0 units, so the house — roof peak to front step
+       ≈3.3 units of projected height — measured only ≈48% of the frame
+       (the platform's 0.28 units read as the 48%→52% delta, which is
+       what gives the ≈7.0 away). Instead, project the house's own
+       bounding corners through the actual camera basis (azimuth +
+       elevation) and solve the frustum half-height so the projected
+       span lands on target: the corner span is driven to 97% of the
+       frame height, which puts the real silhouette (roof peak to
+       platform base, chimney included) at ≈88–91% — fully inside,
+       nothing clipped — and the roof-to-step span at ≈66–68%, inside
+       the 65–75% band on any canvas aspect. The width term uses the
+       measured horizontal span (no context margin), so a narrow canvas
+       no longer blows the height up. */
+    var bl2=Math.sqrt(pos[0]*pos[0]+pos[1]*pos[1])||1;
+    var ux2=pos[0]/bl2, uz2=pos[1]/bl2;      /* radial unit (house faces −u) */
+    var txv=-uz2, tzv=ux2;                    /* tangential unit = local X */
+    var hStyle=houseStyleForNumber(n);
+    var hxE = hStyle.key==='tent' ? 1.45 : 1.62;   /* local half width  */
+    var hzE = hStyle.key==='tent' ? 1.35 : 1.66;   /* local half depth (incl. front step) */
+    var topE = hStyle.key==='tent' ? 2.85 : 4.15;  /* chimney cap ≈4.13 */
+    var ce=Math.cos(elev), se=Math.sin(elev);
+    /* Camera basis: right = (cos az, 0, −sin az);
+       up = (−sin az·sin elev, cos elev, −cos az·sin elev). */
+    var rX=Math.cos(az), rZ=-Math.sin(az);
+    var uX=-Math.sin(az)*se, uY=ce, uZ=-Math.cos(az)*se;
+    var sMin=1e9, sMax=-1e9, tMin=1e9, tMax=-1e9;
+    [-hxE,hxE].forEach(function(lx){
+      [0,topE].forEach(function(ly){
+        [-hzE,hzE].forEach(function(lz){
+          var dx=txv*lx-ux2*lz, dz=tzv*lx-uz2*lz;
+          var s=dx*uX+ly*uY+dz*uZ;
+          var t=dx*rX+dz*rZ;
+          if(s<sMin)sMin=s; if(s>sMax)sMax=s;
+          if(t<tMin)tMin=t; if(t>tMax)tMax=t;
+        });
+      });
+    });
+    /* Centre the frame on the measured span: shifting lookY by L lowers
+       every projected s by L·cos(elev). */
+    lookYGoal=((sMax+sMin)/2)/ce;
+    var halfHh=Math.max((sMax-sMin)/(2*0.97), (tMax-tMin)/(2*a*0.96));
+    halfHh=Math.max(1.9, Math.min(3.4, halfHh));
+    camZoomGoal=halfHh/(dist*0.577);
+  }
   if(snap){
     camCur.az=camGoal.az; camCur.elev=camGoal.elev; camCur.dist=camGoal.dist;
     camZoomCur=camZoomGoal;
@@ -868,8 +908,16 @@ function buildGreeterHouse(parent){
 }
 /* Preview house for an unregistered number: marks the location only —
    no stall, no activity, teal ring + label. */
+/* Retire a removed group's label sprites from the registry, so detached
+   plates never take part in clamping / de-overlap. */
+function dropLabelsIn(root){
+  if(!root) return;
+  var dead=[];
+  root.traverse(function(o){ if(o.isSprite) dead.push(o); });
+  if(dead.length) labelSprites=labelSprites.filter(function(s){ return dead.indexOf(s)<0; });
+}
 function buildPreviewHouse(n){
-  if(previewGroup && scene){ scene.remove(previewGroup); previewGroup=null; }
+  if(previewGroup && scene){ dropLabelsIn(previewGroup); scene.remove(previewGroup); previewGroup=null; }
   if(!scene) return;
   var pos=slotForNumber(n);
   var g=new THREE.Group(); g.position.set(pos[0],0,pos[1]);
@@ -886,7 +934,7 @@ function buildPreviewHouse(n){
    registered citizens without listings get a house at the same slot. */
 function rebuildDynamics(){
   if(!scene) return;
-  if(dynGroup){ scene.remove(dynGroup); }
+  if(dynGroup){ dropLabelsIn(dynGroup); scene.remove(dynGroup); }
   dynGroup=new THREE.Group(); scene.add(dynGroup);
   live.order.forEach(function(n){
     var c=live.citizens[n];
@@ -1116,27 +1164,91 @@ function initScene(){
      plate at the top edge). Starts from each label's home position every
      frame, so nothing drifts. */
   var _lv=new THREE.Vector3(), _lw=new THREE.Vector3(), _lr=new THREE.Vector3(), _lu=new THREE.Vector3();
+  /* A label counts only if it is actually on stage: connected up to the
+     scene and visible all the way (the preview group toggles visible, and
+     rebuilt dynamic groups leave detached sprites behind). */
+  function labelShown(sp){
+    var o=sp, reached=false;
+    while(o){
+      if(o.visible===false) return false;
+      if(o===scene){ reached=true; break; }
+      o=o.parent;
+    }
+    return reached;
+  }
   function clampLabels(){
     camera.updateMatrixWorld();
     var halfH=camCur.dist*0.577*camZoomCur, halfW=halfH*aspect;
     _lr.setFromMatrixColumn(camera.matrix,0);
     _lu.setFromMatrixColumn(camera.matrix,1);
+    var cw=container.clientWidth||800, chh=container.clientHeight||440;
+    /* Exclusion zone: the HTML capsules at the stage's top-left corner
+       (城市現況 / 即時資料, ≈320×90 CSS px, converted by canvas size).
+       Scene labels must never slide under them. In NDC (full width = 2):
+       the zone spans x ∈ [−1, −1+2·320/W], y ∈ [1−2·90/H, 1]. */
+    var excl={ cx:-1+(320/cw), cy:1-(90/chh), hw:Math.min(0.95,320/cw), hh:Math.min(0.95,90/chh) };
+    var items=[];
     labelSprites.forEach(function(sp){
-      if(!sp.parent) return;
+      if(!sp.parent || !labelShown(sp)) return;
       if(!sp.userData.home) sp.userData.home=sp.position.clone();
       sp.position.copy(sp.userData.home);
       sp.updateWorldMatrix(true,false);
-      sp.getWorldPosition(_lw);
-      _lv.copy(_lw).project(camera);
-      var ex=Math.max(0.02, 1-(sp.scale.x/2)/halfW-0.02);
-      var ey=Math.max(0.02, 1-(sp.scale.y/2)/halfH-0.02);
-      var cx=Math.max(-ex,Math.min(ex,_lv.x));
-      var cy=Math.max(-ey,Math.min(ey,_lv.y));
-      if(cx===_lv.x && cy===_lv.y) return;
-      _lw.addScaledVector(_lr,(cx-_lv.x)*halfW);
-      _lw.addScaledVector(_lu,(cy-_lv.y)*halfH);
-      sp.parent.worldToLocal(_lw);
-      sp.position.copy(_lw);
+      var wp=new THREE.Vector3(); sp.getWorldPosition(wp);
+      var pr=wp.clone().project(camera);
+      var hw=(sp.scale.x/2)/halfW, hh=(sp.scale.y/2)/halfH;
+      var ex=Math.max(0.02, 1-hw-0.02), ey=Math.max(0.02, 1-hh-0.02);
+      items.push({ sp:sp, wp:wp, prx:pr.x, pry:pr.y, hw:hw, hh:hh,
+                   cx:Math.max(-ex,Math.min(ex,pr.x)), cy:Math.max(-ey,Math.min(ey,pr.y)) });
+    });
+    function overlaps(A,B){ return Math.abs(A.cx-B.cx)<(A.hw+B.hw) && Math.abs(A.cy-B.cy)<(A.hh+B.hh); }
+    function reclamp(it){
+      var ex2=Math.max(0.02,1-it.hw-0.02), ey2=Math.max(0.02,1-it.hh-0.02);
+      it.cx=Math.max(-ex2,Math.min(ex2,it.cx)); it.cy=Math.max(-ey2,Math.min(ey2,it.cy));
+    }
+    /* De-overlap pass (in NDC space, after the canvas clamp): first push
+       every label out of the exclusion zone — down if there is room,
+       otherwise right — then separate overlapping label pairs, preferring
+       a vertical shift (the lower plate moves down; if it cannot, the
+       upper moves up; if neither fits, separate horizontally). Repeat
+       until stable so a push never trades one overlap for another
+       (e.g. No.008 sliding over the "P" of Poliouchos — Guardian, or a
+       plate's top edge sliding under the HTML capsules). */
+    for(var pass=0; pass<28; pass++){
+      var moved=false;
+      items.forEach(function(it){
+        if(overlaps(it,excl)){
+          var downTo=excl.cy-excl.hh-it.hh-0.012;
+          if(downTo-it.hh>=-1+0.02) it.cy=downTo;
+          else it.cx=excl.cx+excl.hw+it.hw+0.012;
+          moved=true;
+        }
+      });
+      for(var i=0;i<items.length;i++){
+        for(var j=i+1;j<items.length;j++){
+          var A=items[i], B=items[j];
+          if(!overlaps(A,B)) continue;
+          var gap=0.015;
+          var lower=A.cy<=B.cy?A:B, upper=lower===A?B:A;
+          var needY=(A.hh+B.hh)-Math.abs(A.cy-B.cy)+gap;
+          if(lower.cy-needY-lower.hh>=-1+0.02){ lower.cy-=needY; }
+          else if(upper.cy+needY+upper.hh<=1-0.02){ upper.cy+=needY; }
+          else{
+            var right=A.cx>=B.cx?A:B, left=right===A?B:A;
+            var needX=(A.hw+B.hw)-Math.abs(A.cx-B.cx)+gap;
+            if(right.cx+needX+right.hw<=1-0.02) right.cx+=needX; else left.cx-=needX;
+          }
+          moved=true;
+        }
+      }
+      items.forEach(reclamp);
+      if(!moved) break;
+    }
+    items.forEach(function(it){
+      var dx=(it.cx-it.prx)*halfW, dy=(it.cy-it.pry)*halfH;
+      if(Math.abs(dx)<1e-6 && Math.abs(dy)<1e-6) return;
+      var wp=it.wp.clone().addScaledVector(_lr,dx).addScaledVector(_lu,dy);
+      it.sp.parent.worldToLocal(wp);
+      it.sp.position.copy(wp);
     });
   }
   var last=performance.now();
