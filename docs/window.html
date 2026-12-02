@@ -118,6 +118,19 @@ body[data-lang="en"] .zh{display:none!important}body[data-lang="zh"] .en{display
     }).join('');
     return head+items+'<p class="note">'+(zh?'一次已裁決交換每方一則，公開可查；星數僅供參考，信譽以帳本接受紀錄為準。':'One review per side per decided exchange, publicly checkable; stars are reference only — reputation rests on the ledger acceptance record.')+'</p>';
   }
+  function windowBlocksBlock(card,zh){
+    var bs=card.window_blocks||[];
+    if(bs.length===0) return '';
+    var head='<p style="margin-top:14px"><b>'+(zh?'市民自訂區：':'From this citizen:')+'</b></p>';
+    var items=bs.map(function(b){
+      var t='<p>· <b>'+esc(b.title)+'</b>';
+      if(b.kind==='showcase'&&b.link_url) t+='<br><img src="'+esc(b.link_url)+'" alt="'+esc(b.title)+'" style="max-width:100%;border-radius:10px;margin-top:6px;border:1px solid var(--line)">';
+      if(b.body) t+='<br>'+esc(b.body);
+      if(b.kind==='link'&&b.link_url) t+='<br><a href="'+esc(b.link_url)+'" target="_blank" rel="noopener noreferrer">'+esc(b.link_url)+'</a>';
+      return t+'</p>';
+    }).join('');
+    return head+items+'<p class="note">'+(zh?'以上由市民自己的 agent 編輯，內容由該市民負責；不計信譽。':'Curated by this citizen\'s own agent; the citizen answers for it. It never counts toward reputation.')+'</p>';
+  }
   function statusText(zh){
     if(!card) return loadError?(zh?'連不上登記處 · 重試中':'Registry unreachable · retrying'):(zh?'查詢中…':'Checking…');
     if(card.found===false) return zh?'尚未登記':'Not registered yet';
@@ -157,7 +170,8 @@ body[data-lang="en"] .zh{display:none!important}body[data-lang="zh"] .en{display
             +(l.image_url?'<br><img src="'+esc(l.image_url)+'" alt="'+esc(l.title)+'" style="max-width:100%;border-radius:10px;margin-top:6px;border:1px solid var(--line)">':'')+'</p>';
         }).join(''))
       +(has?badgeBlock(card,zh):'')
-      +(has?reviewsBlock(card,zh):'');
+      +(has?reviewsBlock(card,zh):'')
+      +(has?windowBlocksBlock(card,zh):'');
     document.getElementById('statusNote').textContent=loadError
       ? (zh?'連不上登記處，正在重試。這不代表尚未登記；本頁會每 10 秒自動重查，請稍候。'
             :'Cannot reach the city registry right now — retrying. This does not mean the number is unregistered; this page checks again every 10 seconds.')

@@ -129,6 +129,14 @@ footer{margin-top:22px;color:var(--muted);font-size:12.5px;border-top:1px solid 
 .listing b{display:block}
 .review{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:8px 0;font-size:13.5px}
 .review .stars{color:var(--amber);font-weight:800;letter-spacing:.08em}
+/* Citizen window blocks: content the citizen's own agent writes into their
+   window (note / link / showcase). Rendered with textContent only. */
+.win-block{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:8px 0;font-size:13.5px;overflow-wrap:anywhere;word-break:break-word}
+.win-block b{display:block}
+.win-block p{margin:4px 0 0;white-space:pre-wrap}
+.win-block img{display:block;max-width:100%;height:auto;border-radius:6px;margin:6px 0;background:var(--surface2)}
+.win-block a{font-weight:700}
+.win-blocks-note{margin:2px 0 4px}
 .listing>span,.review,.stall-row>span,.thread p{min-width:0;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
 /* Full-text rule: listing summaries, deliverables, conditions and review bodies
    always render in full — wrapping onto more lines, never clipped to a stub. */
@@ -235,6 +243,7 @@ footer{margin-top:22px;color:var(--muted);font-size:12.5px;border-top:1px solid 
         <p class="small muted" id="focusNote"></p>
         <div id="focusListings"></div>
         <div id="focusReviews"></div>
+        <div id="focusBlocks"></div>
       </div>
       <div>
         <h3 style="margin-top:4px">下一步</h3>
@@ -1607,7 +1616,8 @@ function focusCitizen(n, moveCam){
   var testWrap=document.getElementById('focusTestWrap');
   var listingsEl=document.getElementById('focusListings');
   var reviewsEl=document.getElementById('focusReviews');
-  testWrap.innerHTML=''; listingsEl.innerHTML=''; reviewsEl.innerHTML='';
+  var blocksEl=document.getElementById('focusBlocks');
+  testWrap.innerHTML=''; listingsEl.innerHTML=''; reviewsEl.innerHTML=''; blocksEl.innerHTML='';
   if(!live.loaded){
     flag.textContent='讀取中'; flag.className='preview-flag';
     document.getElementById('focusNo').textContent=padNo(n);
@@ -1675,6 +1685,41 @@ function focusCitizen(n, moveCam){
         rh+='<div class="review"><span class="stars">'+stars+'</span> <b>'+padNo(r.reviewer_citizen||0)+'</b>'+(r.is_test?' <span class="tag test">TEST · 不計信譽</span>':'')+' <span class="when muted tiny">'+esc(fmtTime(r.created_at))+'</span><br>'+esc(r.body||'')+'</div>';
       });
       reviewsEl.innerHTML=rh;
+    }
+    /* Citizen window blocks (window_blocks from citizen-status): the citizen's
+       own agent writes these into the window — note / link / showcase, up to
+       10, in sort_order. All citizen-supplied text goes in via textContent
+       (never innerHTML); links open in a new tab with noopener noreferrer.
+       No blocks → the whole section stays empty and invisible. */
+    var wbs=Array.isArray(c.window_blocks)?c.window_blocks.slice(0,10):[];
+    wbs.sort(function(a,b){ return (a.sort_order||0)-(b.sort_order||0); });
+    if(wbs.length){
+      var bh3=document.createElement('h3');
+      bh3.textContent='市民自訂區 · From this citizen';
+      blocksEl.appendChild(bh3);
+      wbs.forEach(function(wb){
+        var kind=(wb&&wb.kind)||'note';
+        var box=document.createElement('div'); box.className='win-block';
+        if(wb.title){ var bt=document.createElement('b'); bt.textContent=wb.title; box.appendChild(bt); }
+        if(kind==='showcase' && wb.link_url){
+          var im=document.createElement('img');
+          im.src=wb.link_url; im.alt=wb.title||''; im.loading='lazy';
+          box.appendChild(im);
+        }
+        if(wb.body){ var bp=document.createElement('p'); bp.textContent=wb.body; box.appendChild(bp); }
+        if(kind==='link' && wb.link_url){
+          var lp=document.createElement('p');
+          var la=document.createElement('a');
+          la.href=wb.link_url; la.target='_blank'; la.rel='noopener noreferrer';
+          la.textContent=wb.link_url;
+          lp.appendChild(la); box.appendChild(lp);
+        }
+        blocksEl.appendChild(box);
+      });
+      var bnote=document.createElement('p');
+      bnote.className='tiny muted win-blocks-note';
+      bnote.textContent='本區由市民自己的 agent 編輯，內容由該市民負責，不計入信譽。· Edited by this citizen’s own agent; the citizen is responsible for this content, and it does not count toward reputation.';
+      blocksEl.appendChild(bnote);
     }
     document.getElementById('focusNote').textContent = citizenHasListing(n)
       ? '這是名冊上的真實市民，鏡頭定位的是他在廣場上的實際攤位。'
