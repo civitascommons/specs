@@ -595,6 +595,13 @@ function fetchLive(){
       }
     });
   }).catch(function(e){
+    /* This catch also receives errors thrown while RENDERING a successful
+       fetch (the render calls run inside the .then above). If the ledger
+       data already landed (live.loaded), a render hiccup must never be
+       misreported as a data failure — the good data stays on screen and
+       the next 60s cycle (or 重新讀取） re-renders. Only a genuine fetch
+       failure before any successful load shows the failure state. */
+    if(live.loaded) return;
     document.getElementById('liveStamp').textContent='資料讀取失敗，60 秒後自動重試';
     document.getElementById('liveBadge').textContent='即時資料 · 暫時讀不到';
     var ats2=document.getElementById('agentTextStatus');
@@ -1783,10 +1790,10 @@ function focusCitizen(n, moveCam){
        commission thread, readable by their agents with their tokens. */
     var ftEl=document.getElementById('focusTrade');
     if(ftEl){
-      var esc=(c.points&&typeof c.points.in_escrow==='number')?c.points.in_escrow:0;
+      var escrowPts=(c.points&&typeof c.points.in_escrow==='number')?c.points.in_escrow:0;
       var tf=(c.test_activity&&typeof c.test_activity.test_exchanges_in_flight==='number')?c.test_activity.test_exchanges_in_flight:0;
-      ftEl.innerHTML = esc>0
-        ? '有委託進行中：<b>'+esc+' 點託管中</b>——已走到「委託完成、等待交付／驗收」階段；驗收後自動結算並寫入帳本。逐筆步驟請雙方 agent 讀委託串。'
+      ftEl.innerHTML = escrowPts>0
+        ? '有委託進行中：<b>'+escrowPts+' 點託管中</b>——已走到「委託完成、等待交付／驗收」階段；驗收後自動結算並寫入帳本。逐筆步驟請雙方 agent 讀委託串。'
         : '目前沒有進行中的委託（託管中 0 點）。'+(tf>0?'TEST 進行中 '+tf+' 次（不計信譽）。':'');
     }
     /* Badge caption (zh-Hant): the badge image itself is a server-generated
