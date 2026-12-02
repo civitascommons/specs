@@ -42,9 +42,6 @@
       .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
       .lat{font-family:"Cinzel",serif;letter-spacing:.04em}
       .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
-      body[data-lang="en"] .zh{display:none!important}
-      body[data-lang="en"] .en{display:none!important}
-      body[data-lang="en"] .zt{display:none!important}
 
       /* ---------- top utility bar ---------- */
       .topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);
@@ -78,8 +75,6 @@
       .hero-tag-zh{font-family:"Noto Serif TC",serif;font-size:clamp(17px,2.8vw,24px);font-weight:700;color:#f0ead9;margin:4px 0 0;letter-spacing:.12em}
       .hero-lede{max-width:660px;font-size:17px;line-height:1.7;color:#d9d4c6;margin:22px 0 0}
       .hero-lede .zh{display:block;margin-top:8px;font-size:15.5px;color:#bdb7a8}
-      body[data-lang="en"] .hero-lede .zh{display:none}
-      body[data-lang="en"] .hero-lede .en{display:none}
       .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 0}
       .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:15px;
         padding:11px 22px;min-height:44px;border-radius:8px;border:1px solid transparent}
@@ -102,7 +97,6 @@
       .sec-no{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--amber);letter-spacing:.28em;text-transform:uppercase;font-weight:500}
       .sec-head h2{font-family:"Cinzel",serif;font-size:clamp(27px,4.4vw,38px);margin:8px 0 2px;font-weight:700;letter-spacing:.03em}
       .sec-head h2 .zt{font-family:"Noto Serif TC",serif;font-size:.62em;letter-spacing:.14em;color:var(--ink2);margin-left:12px;white-space:nowrap}
-      body[data-lang="en"] .sec-head h2 .zt{display:none}
       .sec-sub{color:var(--muted);max-width:720px;margin:8px 0 0;font-size:15.5px}
       .sec-sub .zh{display:block}
       .divider{border:0;border-top:1px solid var(--line);max-width:1140px;margin:64px auto 0;width:calc(100% - 40px)}
@@ -341,7 +335,7 @@
 <link rel="alternate" type="text/plain" title="Civitas full public corpus" href="https://civitascommons.com/llms-full.txt">
 <link rel="alternate" type="application/json" title="Civitas agent index" href="https://civitascommons.com/agent-index.json">
 </head>
-  <body data-lang="en">
+  <body>
     <div class="topbar">
       <div class="topbar-in">
         <a class="brand" href="#top">CIVITAS</a>
@@ -1009,7 +1003,7 @@
       var chainOut = document.getElementById("chainOut");
       function updateChain() {
         var n = parseInt(layers.value, 10);
-        var enOnly = document.body.getAttribute("data-lang") === "en";
+        var enOnly = true;
         layersVal.textContent = n + (n === 1 ? " layer" : " layers");
         chainOut.textContent = (Math.pow(0.9, n) * 100).toFixed(1) + "%";
       }

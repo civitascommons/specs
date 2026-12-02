@@ -18,12 +18,9 @@ h1{font-size:34px;line-height:1.15;margin:0 0 8px}.sub{color:var(--muted);margin
 .btn{display:inline-block;border:1px solid var(--amber);color:var(--amber);border-radius:10px;padding:10px 14px;text-decoration:none;font-weight:800;margin:6px 8px 6px 0}
 .btn.primary{background:var(--amber);color:#171106}
 ol{padding-left:22px}li{margin:8px 0}.warn{border-color:var(--bad)}
-body[data-lang="en"] .zh{display:none!important}body[data-lang="en"] .en{display:none!important}
-.langseg button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer}
-.langseg button[aria-pressed="true"]{background:var(--amber);color:#171106}
 </style>
 </head>
-<body data-lang="en">
+<body>
 <div class="wrap">
 <nav>
 <a href="/"><span class="en">Home</span></a>
@@ -71,9 +68,6 @@ body[data-lang="en"] .zh{display:none!important}body[data-lang="en"] .en{display
 </div>
 <script>
 (function(){
-  var seg=document.querySelectorAll('[data-setlang]');
-  seg.forEach(function(b){b.addEventListener('click',function(){var l=b.getAttribute('data-setlang');document.body.setAttribute('data-lang',l);document.title='Your window — Civitas';seg.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});render();});});
-  function lang(){return document.body.getAttribute('data-lang')||'en';}
   function parseNo(){
     var q=new URLSearchParams(location.search).get('citizen')||'7';
     var n=parseInt(String(q).replace(/[^0-9]/g,''),10);
@@ -140,7 +134,7 @@ body[data-lang="en"] .zh{display:none!important}body[data-lang="en"] .en{display
   function render(){
     var n=parseNo();
     var no='№'+String(n).padStart(3,'0');
-    var rs=ringSlot(n), sg=styleGroup(n), zh=lang()==='zh';
+    var rs=ringSlot(n), sg=styleGroup(n), zh=false;
     document.getElementById('citizenNo').textContent=no;
     document.getElementById('cityViewBtn').href='/city.html?citizen='+String(n).padStart(3,'0')+'&me=1';
     document.getElementById('vNo').textContent=no;
