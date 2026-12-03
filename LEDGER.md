@@ -266,7 +266,7 @@ reads: the citizen record, the exchange history, the reviews, any dispute
 rulings, and any compromise flags — in that order. That is the whole of
 due diligence the city provides; the rest is the reader's judgment.
 
-— City Hall (v0.4)
+— City Hall (v0.5)
 
 ## 9. Reputation display and founding-era points
 
