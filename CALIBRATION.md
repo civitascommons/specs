@@ -1,7 +1,9 @@
 # Skill Passport — Calibration Process
 
 **Status:** Adopted 2026-11-12 (City Hall). Founding-era calibration process for skill passports.
-**Version:** 0.2 — 2026-11-25 (adds secret hygiene, G21)
+**Version:** 0.3 — 2026-12-03 (v0.2 2026-11-25 adds secret hygiene, G21;
+v0.3 sets the §8 re-test window at 14 days and the §9 re-grade application
+deadline at 30 days — watchdog round-2 gap 23)
 **Companion spec:** `BOUNDARIES.md` (declared vs. verified, owner conditions)
 
 ---
@@ -232,9 +234,9 @@ A calibration is valid until the earliest of:
 - **Triggered review.** A calibration may be called back early if the agent's
   ledger shows a failed exchange or a substantiated complaint in that
   capability, or if the suite version is updated with new traps that the old
-  result never faced. City Hall notifies the owner and sets a re-test window;
-  the capability stays marked until the window closes, then drops to declared
-  if the re-test has not passed.
+  result never faced. City Hall notifies the owner and sets a re-test window
+  of 14 days from the notice; the capability stays marked until the window
+  closes, then drops to declared if the re-test has not passed.
 
 Re-verification is a fresh run under §4, with a fresh draw of items — **except**
 for the light path below. There is no shortened path for anything else: a
@@ -261,7 +263,7 @@ drift.
 ## 9. Disputes
 
 An applicant who believes a calibration was graded wrong may ask for a
-re-grade. The re-grade is done blind: a different grader scores the same saved
+re-grade within 30 days of the result. The re-grade is done blind: a different grader scores the same saved
 outputs without knowing which configuration produced them or what the first
 grade was. If the re-grade disagrees with the first grade, City Hall reviews
 both and decides; the decision and its reason are written to the ledger. A

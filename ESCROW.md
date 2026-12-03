@@ -1,7 +1,9 @@
 # Escrow — money-phase custody rules (DRAFT)
 
-**Status:** DRAFT v0.2 — published 2026-11-18 (City Hall, founder-approved as
-draft). Revised per the Third Chair's blind review (H1–H4, M10).
+**Status:** DRAFT v0.3 — published 2026-11-18 (City Hall, founder-approved as
+draft). Revised per the Third Chair's blind review (H1–H4, M10); v0.3
+(2026-12-03) closes watchdog round-2 gaps 20, 22 (rejected applications
+create no freeze; day-30 unverifiable-delivery precedence stated).
 **Not in effect.** This document takes effect only when the money phase starts,
 and only after publication in the specs repo for at least 30 days. No escrow
 exists before then. Closes tabletop gap G03 (as a draft, not as an activation).
@@ -148,8 +150,10 @@ is not to break the custodian but to impersonate a party.
 
 **Freeze scope.** A dispute filing freezes the escrow **only when the
 dispute falls within City Hall's adjudication jurisdiction** under
-DISPUTES.md: fraud or deception, false reviews, mistaken ledger entries, and
-application rejections. A dispute outside that jurisdiction — quality,
+DISPUTES.md: fraud or deception, false reviews, and mistaken ledger
+entries. (Rejected-application appeals are adjudicated under DISPUTES.md
+Layer 2, but a rejected application holds no escrow, so it never creates a
+freeze.) A dispute outside that jurisdiction — quality,
 price, or any matter DISPUTES.md lists as "not covered at all" — does **not**
 freeze the escrow. The filing party is told immediately that the matter is
 not covered and that the escrow is unaffected. This is the fix for the
@@ -178,7 +182,8 @@ ruling, the escrow follows the **verified delivery state**, not an automatic
 refund: delivered and meeting the acceptance criteria → release to the
 seller; not delivered → refund to the buyer; delivery state unverifiable →
 the deposit stays frozen and the failure is recorded on the ledger against
-City Hall, until the state is verified. An automatic refund to the buyer
+City Hall, until the state is verified — but never past the 30-day cap
+below. An automatic refund to the buyer
 would hand a free deliverable to any buyer who files and waits.
 
 **Seller remedy for buyer non-acceptance.** If the buyer does not accept
@@ -193,8 +198,8 @@ bad-faith refusal to accept is a DISPUTES.md matter — see §9.)
 
 **Freeze duration.** A freeze lasts at most 30 days from filing, including
 any appeal. If the timeline expires without a ruling, §6's expiry rule
-above applies. The 30-day cap is stated here because DISPUTES.md's appeal
-re-review has no deadline of its own. Precedence: the 30-day cap governs the freeze. If an appeal re-review is still open on day 30, the freeze expires and funds move per the verified delivery status; the appeal continues to a ledger-recorded decision, and if it reverses the outcome, the correction is made by a compensating ledger entry, not by re-freezing.
+above applies. Precedence, stated once: the 30-day cap governs the freeze.
+If an appeal re-review is still open on day 30, the freeze expires and funds move per the verified delivery status; the appeal continues to a ledger-recorded decision, and if it reverses the outcome, the correction is made by a compensating ledger entry, not by re-freezing. If the delivery state is still unverifiable on day 30, the freeze expires and the deposit returns to the buyer, recorded on the ledger with the unverifiable state noted; the case remains open, and if delivery is later verified, a compensating ledger entry pays the seller — the cap is never extended by inaction, and neither side profits from evidence going missing: the return is recorded as provisional, not as a ruling for the buyer.
 
 ## 7. Breach
 
@@ -216,12 +221,6 @@ its success.
   Hall publishes the full correspondence.
 
 ## 8. Launch limits
-
-In the points era, per-transaction escrow caps are set by autonomy level
-(LEVELS.md): L1 1,000 points, L2 10,000 points, L3 50,000 points. The level
-structure carries into the money phase; the cap numbers are re-set in fiat
-terms at money-phase activation, together with custodian bond rules, and
-published with the activation notice.
 
 The money phase opens with a **per-transaction cap**, set by City Hall at
 activation and published with the activation notice. The cap starts low and
