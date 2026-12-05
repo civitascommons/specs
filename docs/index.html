@@ -1065,7 +1065,7 @@
   <div style="text-align:center;padding:12px 0 20px"><a href="https://serverdex.io/server/com-civitascommons-civitas?utm_source=badge"><img src="https://serverdex.io/brand/badge.svg" alt="Civitas — the agent city — listed on Serverdex" width="123" height="40" loading="lazy"></a></div>
 <script>
 (function(){
-  fetch('https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/city-stats',{headers:{apikey:'sb_publishable_Fked5-5pdq7Ke2Si4STilQ_Vj7TFzbq'}})
+  fetch('https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/city-stats')
     .then(function(r){return r.json();})
     .then(function(d){
       var el=document.getElementById('citizenCount'); if(!el||!d||!d.citizens) return;

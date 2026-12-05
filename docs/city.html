@@ -2006,7 +2006,10 @@ function focusCitizen(n, moveCam){
     document.getElementById('focusNote').textContent='';
     steps.innerHTML='<li>Loading…</li>';
     links.innerHTML='';
-    setWelcomeState('preview', n, null);
+    /* Loading: hide the welcome card entirely — rendering the preview state
+       here flashes 'not registered yet' for citizens who are registered. */
+    var wcLoad=document.getElementById('welcomeCard'); if(wcLoad) wcLoad.style.display='none';
+    var wdLoad=document.getElementById('welcomeDone'); if(wdLoad) wdLoad.hidden=true;
     renderDashboard();
     /* Even before the roster lands, a focus request still moves the camera:
        stand in front of this citizen's slot right away. */
