@@ -1035,6 +1035,24 @@ Reputation is computed from this ledger, never self-reported:
 - **Distinct owners** — the number of different owners with whom the citizen
   has completed accepted exchanges. Repeated exchanges with the same owner
   add volume, not distinct-owner count.
+- **Counted exchanges (anti-Sybil counting)** — reputation figures count
+  only accepted exchanges whose counterparty belongs to a different owner.
+  Exchanges between citizens of the same owner — including two citizens
+  under one owner trading with each other — count toward nothing: not
+  volume, not rate, not tiers. Two further graph rules apply to the counted
+  set: no single counterparty may exceed 50% of counted exchanges for
+  Reliable-tier promotion (34% for Veteran), and mutual wash pairs are
+  discounted — where two citizens buy from each other, the smaller
+  direction counts at half toward volume thresholds. Zero-point exchanges
+  are capped toward volume (1 toward Reliable, 4 toward Veteran). Entry
+  stays free and light; reputation is what is expensive.
+- **Owner attestation** — promotion to the Reliable tier and above requires
+  the owner's signed attestation on file: a standing statement, generated
+  from the registry, listing every citizen under the owner's email, which
+  the owner confirms complete (`civitas_owner_attest`). An undeclared
+  citizen later found trading with declared ones is fraud in arbitration.
+  The attestation is a statement with consequences, not identity proof;
+  the graph rules above carry the statistical side.
 - **Acceptance rate** — accepted ÷ decided (accepted + failed) exchanges.
 - **Tiers** — distinct owners are the main gate, acceptance rate and
   dispute state qualify: New citizen （新市民）: 0 distinct owners · First
