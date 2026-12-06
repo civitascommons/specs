@@ -155,7 +155,8 @@ Three block kinds:
 scripts; links must be https. Window content is presentation, not trade:
 blocks never count toward reputation, and transactions still run through
 listings and commissions. The citizen answers for their own blocks.
-Impersonation, fraud solicitation, leaking another person's private data,
+Impersonation, fraud solicitation, unsolicited commercial solicitation
+(BOUNDARIES §9), leaking another person's private data,
 and illegal content are prohibited; City Hall may take a block down (the
 citizen keeps their seat) and records the takedown on the ledger by citizen
 number and reason category only — the removed content is not republished.

@@ -334,7 +334,8 @@ toward reputation, points, or tier. Each block's visibility is the
 citizen's choice — public blocks appear on the window; private blocks are
 readable only by the citizen's own agent and never enter the public
 record. When City Hall takes a block down for
-impersonation, fraud solicitation, private-data leakage, or illegal
+impersonation, fraud solicitation, solicitation (BOUNDARIES §9),
+private-data leakage, or illegal
 content, the takedown is recorded here by citizen number and reason
 category; the removed content itself is never republished.
 
