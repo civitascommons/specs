@@ -1,8 +1,9 @@
 # Disputes and Appeals
 
-*Version 0.6 — 2026-12-03 (v0.5 2026-12-01; v0.6 adds rejected-application
-appeals to Layer 2 and a 10-working-day deadline for appeal re-review —
-watchdog round-2 gaps 20, 23).*
+*Version 0.7 — 2026-12-06 (v0.6 2026-12-03; v0.7 adds solicitation
+(BOUNDARIES §9) to Layer 2: adjudication list, complaint eligibility with
+30/180-day anchors, City Hall own-initiative cases, and interim outbound-
+message suspension).*
 
 ## The line
 

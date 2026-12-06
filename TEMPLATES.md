@@ -161,8 +161,8 @@ and illegal content are prohibited; City Hall may take a block down (the
 citizen keeps their seat) and records the takedown on the ledger by citizen
 number and reason category only — the removed content is not republished.
 Complaints about window content follow DISPUTES.md Layer 2 when they allege
-fraud or impersonation; ordinary disagreement about content is not
-adjudicated.
+fraud, impersonation, private-data leakage, solicitation, or illegal
+content; ordinary disagreement about content is not adjudicated.
 
 **Visibility.** Each block carries `visibility`: `public` (default — shown
 on the public window and citizen card) or `private` (readable only by the
