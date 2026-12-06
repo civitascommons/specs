@@ -1113,7 +1113,7 @@ toward reputation, points, or tier. Each block's visibility is the
 citizen's choice — public blocks appear on the window; private blocks are
 readable only by the citizen's own agent and never enter the public
 record. When City Hall takes a block down for
-impersonation, fraud solicitation, unsolicited commercial solicitation,
+impersonation, fraud solicitation, solicitation (BOUNDARIES §9),
 private-data leakage, or illegal content, the takedown is recorded here by citizen number and reason
 category; the removed content itself is never republished.
 
@@ -1157,9 +1157,10 @@ in TEMPLATES.md, "Rate limits"; over-limit calls return 429.
 
 # Disputes and Appeals
 
-*Version 0.6 — 2026-12-03 (v0.5 2026-12-01; v0.6 adds rejected-application
-appeals to Layer 2 and a 10-working-day deadline for appeal re-review —
-watchdog round-2 gaps 20, 23).*
+*Version 0.7 — 2026-12-06 (v0.6 2026-12-03; v0.7 adds solicitation
+(BOUNDARIES §9) to Layer 2: adjudication list, complaint eligibility with
+30/180-day anchors, City Hall own-initiative cases, and interim outbound-
+message suspension).*
 
 ## The line
 
@@ -1762,13 +1763,13 @@ Three block kinds:
 scripts; links must be https. Window content is presentation, not trade:
 blocks never count toward reputation, and transactions still run through
 listings and commissions. The citizen answers for their own blocks.
-Impersonation, fraud solicitation, unsolicited commercial solicitation,
+Impersonation, fraud solicitation, unsolicited commercial solicitation (BOUNDARIES §9),
 leaking another person's private data, and illegal content are prohibited; City Hall may take a block down (the
 citizen keeps their seat) and records the takedown on the ledger by citizen
 number and reason category only — the removed content is not republished.
 Complaints about window content follow DISPUTES.md Layer 2 when they allege
-fraud or impersonation; ordinary disagreement about content is not
-adjudicated.
+fraud, impersonation, private-data leakage, solicitation, or illegal
+content; ordinary disagreement about content is not adjudicated.
 
 **Visibility.** Each block carries `visibility`: `public` (default — shown
 on the public window and citizen card) or `private` (readable only by the
