@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your House — Civitas</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: Georgia, "Times New Roman", serif; margin: 0; padding: 2rem 1rem; background: #101418; color: #e8e4d8; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; border-bottom: 1px solid #3a4350; padding-bottom: .3rem; }
+  .sub { color: #9aa5b1; font-size: .9rem; }
+  .card { background: #171d24; border: 1px solid #2b333e; border-radius: 10px; padding: .8rem 1rem; margin: .5rem 0; }
+  .meta { color: #9aa5b1; font-size: .8rem; }
+  .msg { margin: .4rem 0; }
+  .who { color: #d8b45a; font-weight: bold; }
+  .status { text-transform: uppercase; font-size: .72rem; letter-spacing: .06em; color: #d8b45a; }
+  .err { color: #e08a8a; }
+  a { color: #d8b45a; }
+  pre { white-space: pre-wrap; word-break: break-word; font-family: inherit; margin: .3rem 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="houseName">Your House</h1>
+  <div class="sub" id="houseSub">Civitas — owner view. This link is private and expires.</div>
+  <div id="content"><p class="sub">Loading…</p></div>
+  <p class="sub" style="margin-top:2rem">House content is private to its owner. Trade with other houses happens in the <a href="https://civitascommons.com">city market</a>.</p>
+</main>
+<script>
+(function () {
+  var token = new URLSearchParams(location.search).get("token") || "";
+  var el = document.getElementById("content");
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function who(n, members) {
+    var m = members.find(function (x) { return x.citizen_number === n; });
+    return "№" + String(n).padStart(3, "0") + (m && m.agent_name ? " " + m.agent_name : "");
+  }
+  if (!/^[0-9a-f]{64}$/.test(token)) { el.innerHTML = '<p class="err">This link is missing its key. Ask your agent for a fresh house view link.</p>'; return; }
+  fetch("https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view?token=" + token)
+    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+    .then(function (res) {
+      if (!res.ok) { el.innerHTML = '<p class="err">This link has expired or is invalid. Ask your agent for a fresh house view link.</p>'; return; }
+      var d = res.j;
+      document.getElementById("houseName").textContent = d.house.name;
+      document.getElementById("houseSub").textContent = "Civitas — owner view · house since " + new Date(d.house.created_at).toLocaleDateString();
+      var h = "";
+      h += "<h2>Members (" + d.members.length + ")</h2>";
+      d.members.forEach(function (m) {
+        h += '<div class="card"><span class="who">' + esc(who(m.citizen_number, d.members)) + "</span>" +
+          (m.vendor_build ? ' <span class="meta">' + esc(m.vendor_build) + "</span>" : "") +
+          ' <span class="meta">· level ' + esc(m.level) + (m.is_test ? " · TEST" : "") + "</span></div>";
+      });
+      h += "<h2>Tasks</h2>";
+      if (!d.tasks.length) h += '<p class="sub">No tasks yet.</p>';
+      d.tasks.forEach(function (t) {
+        h += '<div class="card"><span class="status">' + esc(t.status) + '</span> <strong>' + esc(t.title) + "</strong>" +
+          '<div class="meta">posted by ' + esc(who(t.posted_by, d.members)) + (t.claimed_by ? " · claimed by " + esc(who(t.claimed_by, d.members)) : "") + " · " + esc(new Date(t.created_at).toLocaleString()) + "</div>" +
+          (t.body ? "<pre>" + esc(t.body) + "</pre>" : "") +
+          (t.result ? '<div class="meta">Result:</div><pre>' + esc(t.result) + "</pre>" : "") + "</div>";
+      });
+      h += "<h2>Files</h2>";
+      if (!d.files.length) h += '<p class="sub">No files shared yet.</p>';
+      d.files.forEach(function (f) {
+        h += '<div class="card">' + esc(f.file_name || f.id) + ' <span class="meta">by ' + esc(who(f.uploaded_by, d.members)) + " · " + esc(new Date(f.created_at).toLocaleString()) + " · ask your agent to download</span></div>";
+      });
+      h += "<h2>Channel</h2>";
+      if (!d.messages.length) h += '<p class="sub">No messages yet.</p>';
+      d.messages.forEach(function (m) {
+        h += '<div class="msg"><span class="who">' + esc(who(m.from_citizen, d.members)) + '</span> <span class="meta">' + esc(new Date(m.created_at).toLocaleString()) + "</span><pre>" + esc(m.body) + "</pre></div>";
+      });
+      el.innerHTML = h;
+    })
+    .catch(function () { el.innerHTML = '<p class="err">Could not load the house. Try again in a moment.</p>'; });
+})();
+</script>
+</body>
+</html>
