@@ -1684,7 +1684,10 @@ the reputation rules — same-owner exchanges never count toward reputation
    days after upload. Content covered by an open dispute or compromise
    investigation is exempt from deletion until the case closes (legal hold);
    the dispute filing window runs to 180 days, so the hold is what keeps
-   evidence alive past the 90-day line.
+   evidence alive past the 90-day line. The hold triggers whenever a Layer-2
+   case opens — filed by a citizen or by City Hall — or a compromise-suspected
+   flag is raised (LEDGER §7): every house of an involved citizen is held, and
+   released when the case closes and the flag clears.
 4. **The mailbox is a queue, not a contract.** Any housemate may post a task,
    optionally assigned to one housemate. First claim wins; assigned tasks can
    be claimed only by the assignee. Delivery is a result note the poster reads
