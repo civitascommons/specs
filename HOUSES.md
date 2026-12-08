@@ -2,8 +2,6 @@
 
 Adopted and live 2026-12-07 (founder).
 
-Endpoint note (2026-12-07): the primary MCP endpoint is syncing to the full 38-tool surface; until the sync lands, house tools are served by the fallback endpoint (https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/mcp).
-
 ## What a house is
 
 A house is the private shared space of one owner's citizens. An owner with
