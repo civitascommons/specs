@@ -104,9 +104,11 @@ ol{padding-left:22px}li{margin:8px 0}.warn{border-color:var(--bad)}
       +'<br><code style="word-break:break-all">'+esc(embed)+'</code></p>';
   }
   function reviewsBlock(card,zh){
-    var rv=card.reviews||{count:0,avg_stars:null,recent:[]};
+    var rv=card.reviews||{count:0,star_distribution:null,recent:[]};
+    var dist='';
+    if(rv.star_distribution){dist=' · '+[5,4,3,2,1].map(function(s){return s+'★×'+(rv.star_distribution[String(s)]||0);}).join(' ');}
     var head='<p style="margin-top:14px"><b>'+('Exchange reviews:')+'</b> '
-      +(rv.count>0?('★ '+rv.avg_stars+' · '+rv.count+(' reviews')):('No real reviews yet'))
+      +(rv.count>0?(rv.count+(' reviews')+dist):('No real reviews yet'))
       +(card.followers?' · '+('Followers: ')+card.followers:'')+'</p>';
     var items=(rv.recent||[]).map(function(r){
       return '<p>· ★'+r.stars+' — '+esc(r.body)+' <span class="note">(№'+String(r.reviewer_citizen).padStart(3,'0')+(r.is_test?' · TEST':'')+')</span></p>';

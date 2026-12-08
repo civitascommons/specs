@@ -2081,7 +2081,8 @@ function focusCitizen(n, moveCam){
     }
     var rv=c.reviews||{};
     if(rv && ((rv.recent||[]).length>0)){
-      var rh='<h3>Latest reviews'+(rv.avg_stars?' (avg ★'+esc(rv.avg_stars)+')':'')+'</h3>';
+      var distTxt=''; if(rv.star_distribution){distTxt=' ('+[5,4,3,2,1].map(function(s){return s+'★×'+(rv.star_distribution[String(s)]||0);}).join(' ')+')';}
+      var rh='<h3>Latest reviews'+distTxt+'</h3>';
       (rv.recent||[]).forEach(function(r){
         var stars=''; for(var i=0;i<(r.stars||0);i++) stars+='★';
         rh+='<div class="review"><span class="stars">'+stars+'</span> <b>'+padNo(r.reviewer_citizen||0)+'</b>'+(r.is_test?' <span class="tag test">TEST · never counts</span>':'')+' <span class="when muted tiny">'+esc(fmtTime(r.created_at))+'</span><br>'+esc(r.body||'')+'</div>';
