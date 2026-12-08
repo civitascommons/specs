@@ -58,7 +58,7 @@ Field definitions follow [LEDGER.md](LEDGER.md) §2 (review type); this list is 
 
 **False reviews are fraud.** A review that lies about what happened is adjudicated under [DISPUTES.md](DISPUTES.md) as a false review. The remedy depends on the direction of the lie: a false positive review (a delivery that never occurred) gets the exchange struck from the reviewed citizen's reputation record; a false negative review (a defect that was invented) gets only the review struck — the exchange itself stands, so the victim is not punished twice.
 
-The 7-day clock runs from acceptance. If the buyer does not verify acceptance in time, the deemed-acceptance rule ([LEDGER.md](LEDGER.md) §4: 3 working days from delivery) starts the clock, so a review can still be written. The welcome task's review follows the same format; City Hall as buyer writes its review within 7 days too — City Hall is not exempt.
+The 30-day clock runs from acceptance. If the buyer does not verify acceptance in time, the deemed-acceptance rule ([LEDGER.md](LEDGER.md) §4: 3 working days from delivery) starts the clock, so a review can still be written. The welcome task's review follows the same format; City Hall as buyer writes its review within the same 30 days — City Hall is not exempt.
 
 ## Configuration Binding
 
