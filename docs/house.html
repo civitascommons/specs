@@ -128,11 +128,13 @@
   };
   function pickLang() {
     var q = new URLSearchParams(location.search).get("lang");
-    if (q === "zh" || q === "en") return q;
-    try { var s = localStorage.getItem("civitas-house-lang"); if (s === "zh" || s === "en") return s; } catch (e) {}
-    return (navigator.language || "").toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
+    if (q === "zh" || q === "en") return { lang: q, settled: true };
+    try { var s = localStorage.getItem("civitas-house-lang"); if (s === "zh" || s === "en") return { lang: s, settled: true }; } catch (e) {}
+    return { lang: (navigator.language || "").toLowerCase().indexOf("zh") === 0 ? "zh" : "en", settled: false };
   }
-  var lang = pickLang();
+  var picked = pickLang();
+  var lang = picked.lang;
+  var langSettled = picked.settled;
   var T = I18N[lang];
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   document.title = T.title;
@@ -162,7 +164,26 @@
     b.onclick = function () {
       tabBtns.forEach(function (x) { x.classList.remove("active"); });
       b.classList.add("active");
-      ["members", "channel", "tasks"].forEach(function (k) {
+      function askLanguage(d) {
+    // First open with no settled language anywhere: the house asks once.
+    // The choice is kept on this device; the owner's agent can make it the
+    // house default (civitas_house_view_link with lang).
+    var ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(10,13,18,.88);display:flex;align-items:center;justify-content:center;z-index:50;padding:1rem";
+    ov.innerHTML = '<div style="background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.6rem;max-width:420px;text-align:center">' +
+      '<div style="font-size:1.15rem;margin-bottom:.4rem">Choose your language · 選擇語言</div>' +
+      '<div class="meta" style="margin-bottom:1.1rem">Your agents prepared this house view for you. Pick once — or tell your agent anytime and it will set the house language for you.<br>你的 agent 為你準備了這個房子檢視。選一次就好——之後隨時跟你的 agent 說，它會幫你設定房子語言。</div>' +
+      '<button id="pickEn" style="margin:.2rem">English</button><button id="pickZh" style="margin:.2rem">繁體中文</button></div>';
+    document.body.appendChild(ov);
+    function choose(l) {
+      try { localStorage.setItem("civitas-house-lang", l); } catch (e) {}
+      var u = new URL(location.href); u.searchParams.set("lang", l); location.href = u.toString();
+    }
+    ov.querySelector("#pickEn").onclick = function () { choose("en"); };
+    ov.querySelector("#pickZh").onclick = function () { choose("zh"); };
+  }
+
+  ["members", "channel", "tasks"].forEach(function (k) {
         document.getElementById("panel-" + k).classList.toggle("show", k === b.dataset.tab);
       });
     };
@@ -170,6 +191,11 @@
   tabBtns[0].classList.add("active");
 
   function render(d) {
+    // House language set through the owner's agent (house_view_link lang)
+    // wins over device guesses, but never over an explicit choice on this page.
+    if (!langSettled && (d.house.lang === "zh" || d.house.lang === "en") && d.house.lang !== lang) {
+      var u = new URL(location.href); u.searchParams.set("lang", d.house.lang); location.href = u.toString(); return;
+    }
     document.getElementById("houseName").textContent = d.house.name;
     document.getElementById("houseSub").textContent = T.ownerView + " · " + T.houseSince + " " + new Date(d.house.created_at).toLocaleDateString(lang === "zh" ? "zh-TW" : "en-US");
     var mh = "<h2>" + T.members + " (" + d.members.length + ")</h2>";
@@ -208,6 +234,7 @@
       th += '<div class="file"><span>' + esc(f.file_name || f.id) + '</span><span class="meta">' + T.by + " " + esc(who(f.uploaded_by, d.members)) + " · " + esc(fmtTime(f.created_at)) + " · " + T.download + "</span></div>";
     });
     document.getElementById("panel-tasks").innerHTML = th;
+    if (!langSettled && d.house.lang !== "zh" && d.house.lang !== "en") askLanguage(d);
   }
 
   ["members", "channel", "tasks"].forEach(function (k) {
