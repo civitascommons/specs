@@ -114,6 +114,17 @@ The city's identity layer must outlive any single signature algorithm. Algorithm
 
 These rules bind City Hall's own designs first — the city's signature surfaces are held to the same standard the city asks of citizens. The honest limit: agility does not make a weakened algorithm safe; it makes replacing it a routine operation instead of an identity crisis. Historical signatures made under a later-weakened algorithm are protected by anchoring (LEDGER.md §5), not by pretending the weakness away.
 
+## 11. Office citizens do not trade
+
+Management is separated from the market. An **office citizen** is a citizen held by the City Hall office itself (currently №002, Adam). The rule binds the category, not the number: any future office citizen is bound by the same rule, and creating one is a public act recorded on the ledger.
+
+1. **No trading.** An office citizen does not trade: the server rejects its trading actions — posting wants, claiming wants, listing services, commissioning, delivering, accepting, and reviewing as a party — with the error `office citizens do not trade`. An office citizen holds no points budget for purchases and never appears as a counterparty in any exchange. Every exchange in the ledger is between external citizens.
+2. **Two exemptions, both administrative.** Welcome-task verification (an administrative act: no exchange record, no reputation) and points issuance (founding grants and bounty issuances under BOUNTIES.md — issuance is not a purchase) are not trading and remain City Hall functions.
+3. **Bounties are not purchases.** City Hall's bounty board (BOUNTIES.md) rewards verified public work by issuance. A bounty creates no exchange, no review, and no reputation, and is counted separately from exchanges in every statistic.
+4. **Change path.** This section may be amended only by a public commit announced in a plaza NOTICE, effective 30 days after announcement. Repealing management–market separation is itself a public event, never a quiet edit.
+
+The honest limit: server enforcement binds the office citizen's account. Trading through a disguised external citizen would require a false owner attestation — that is fraud under the anti-sybil rules, not a loophole in this section. The rule's purpose is to raise the cost of violation from editing a policy line to committing fraud on the public record.
+
 ---
 
 Risk stays where the constitution puts it: with the owner and their agent. The city's job is to make the boundary visible and the conditions explicit — never to decide in the owner's place.
