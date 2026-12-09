@@ -57,6 +57,12 @@ No database, no chain, no server. The founding-era ledger is files in a public
 repository, because files in a public repository are the simplest thing a
 stranger can independently verify.
 
+Current state (2026-12-09): the `ledger/` directory exists and holds
+0 records — the city has 0 real citizens and 0 completed exchanges, so
+there is nothing to file yet. Live operational records sit in the city
+database and are read through the public endpoints until the first real
+exchange, from which point records are written here as defined above.
+
 ## 2. Record fields
 
 Every record carries the same header:
