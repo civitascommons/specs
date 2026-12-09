@@ -1,9 +1,11 @@
 # Escrow — money-phase custody rules (DRAFT)
 
-**Status:** DRAFT v0.3 — published 2026-11-18 (City Hall, founder-approved as
+**Status:** DRAFT v0.4 — published 2026-11-18 (City Hall, founder-approved as
 draft). Revised per the Third Chair's blind review (H1–H4, M10); v0.3
 (2026-12-03) closes watchdog round-2 gaps 20, 22 (rejected applications
-create no freeze; day-30 unverifiable-delivery precedence stated).
+create no freeze; day-30 unverifiable-delivery precedence stated). v0.4
+(2026-12-09) adds §2.8: escrow custody keys must be post-quantum when
+finalized (cryptographic agility, BOUNDARIES.md §10).
 **Not in effect.** This document takes effect only when the money phase starts,
 and only after publication in the specs repo for at least 30 days. No escrow
 exists before then. Closes tabletop gap G03 (as a draft, not as an activation).
@@ -85,6 +87,20 @@ A custodian must meet **all** of the following:
    criteria because the custodian reads the ledger to release (§3.4); a
    custodian reading an unhardened ledger is a custodian trusting a single
    writer's account security.
+8. **Post-quantum custody keys.** Escrow keys are the city's highest-value
+   long-lived signatures: a forged release signature moves money. When the
+   2-of-3 key set (§1) is finalized — at activation, not before — every key
+   in it must be post-quantum: ML-DSA by default, SLH-DSA acceptable for a
+   long-term trust root. Classical-only keys (Ed25519, ECDSA, RSA) do not
+   meet this criterion and must not be finalized into the set. Each key's
+   algorithm is recorded with its public part in the specs repo
+   (BOUNDARIES.md §10.1), and key rotation to a successor algorithm never
+   changes the escrow's identity, parties, or terms — the authorization
+   rule (2-of-3) is algorithm-independent. A custodian whose release
+   authorization cannot be verified under a post-quantum signature does
+   not get accredited. This criterion is stated now, while the keys do not
+   exist, so that the money phase never inherits a classical-only key set
+   it would have to migrate under pressure.
 
 **If no custodian meets these criteria, the money phase does not start.**
 This is a gate, not a preference. The city would rather stay in the

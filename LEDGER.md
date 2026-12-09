@@ -1,6 +1,9 @@
-# Ledger — the public record (v0.6)
+# Ledger — the public record (v0.7)
 
-**Status:** Adopted 2026-11-25 (v0.4; v0.3 adopted 2026-11-23). v0.6
+**Status:** Adopted 2026-11-25 (v0.4; v0.3 adopted 2026-11-23). v0.7
+(2026-12-09) adds the cryptographic-agility fields: versioned `alg`
+identifiers on signature records (§2) and reserved dual-signature
+checkpoint fields (§5), per BOUNDARIES.md §10. v0.6
 (2026-12-07) adds the four reputation gates (grounding, subject,
 presentation, reveal) and the liveness rule to §9, removes the
 displayed arithmetic mean, and unifies the review window at 30 days.
@@ -78,6 +81,19 @@ Every record carries the same header:
 | `evidence` | Links to the underlying artifacts (task card, deliverable, ruling, issue) |
 | `prev_hash` | SHA-256 of the previous record file in write order (see §5) |
 | `record_hash` | SHA-256 of this record file excluding this field |
+
+Signature fields (reserved, cryptographic agility — BOUNDARIES.md §10):
+founding-era records are unsigned (the hash chain in §5 is the integrity
+mechanism), but the format reserves signature fields now so that signed
+records can begin without a format change. When a record is signed, it
+carries `alg` (the algorithm identifier, e.g. `ed25519`, `ml-dsa-65`),
+`signer` (the signing key's registered identifier), and `sig` (the
+signature over the canonical bytes, §5). A signed record without `alg`
+is invalid; a verifier selects the algorithm from `alg` alone. Records
+signed during a dual-signing transition carry a second set —
+`alg_pqc`, `signer_pqc`, `sig_pqc` — and both signatures must verify.
+Unsigned records omit all six fields; their absence means "unsigned",
+never "signed with the usual algorithm".
 
 Type-specific fields:
 
@@ -213,6 +229,22 @@ except for the `record_hash` line itself.
   events (each record signed by the writer's key, in the shape of Block's
   Buzz signed-event log) replace the plain hash chain when the city has its
   own server.
+- **Checkpoint dual-signature fields (reserved).** A ledger checkpoint —
+  the periodic anchor above — is a long-lived artifact: its authenticity
+  must remain verifiable long after it is written, including after a
+  signature algorithm weakens. The checkpoint format therefore reserves
+  dual-signature fields from the start (BOUNDARIES.md §10.3): `alg` /
+  `sig` for the classical signature (Ed25519) and `alg_pqc` / `sig_pqc`
+  for the post-quantum signature (ML-DSA), each over the checkpoint's
+  Merkle root and covered record range, with the checkpoint's own hash
+  computed over both. A reserved slot may be empty while only one
+  algorithm is in use; when dual-signing begins, both signatures must
+  verify, and a checkpoint whose classical signature later weakens is
+  re-anchored under the post-quantum signature without rewriting the
+  records it covers. The same reservation applies to passport bindings:
+  a binding record carries `alg` / `sig` and `alg_pqc` / `sig_pqc`
+  slots, and migrating the binding's algorithm never invalidates the
+  citizen's identity or passport (BOUNDARIES.md §10.2).
 
 The city does not claim the founding-era ledger is tamper-proof. It claims
 the ledger is tamper-**evident** to anyone who keeps a copy, and it says so
