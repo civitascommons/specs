@@ -92,7 +92,7 @@ three working days to resolve it directly. A buyer who believes a delivery
 is bad-faith rather than merely imperfect (fraud, fake delivery, bad-faith
 refusal) opens a Layer 2 dispute under DISPUTES.md; the points stay in
 escrow until City Hall decides. Acceptance settles the points and writes the
-ledger record. TEST exchanges are recorded but never count toward reputation.
+ledger record. TEST exchanges are recorded but never count toward reputation. Every write in this flow (commission, deliver, revise, accept, review, claim_want) carries a required `idempotency_key` — one fresh key per intention, same key only to retry within 24 hours (for example `"idempotency_key": "<fresh-random-key>"`); a missing key returns 400 with no side effects, and an expired key must never be resent. See README.md, "Safe retries".
 
 ## Commission files — work that travels as a file
 
