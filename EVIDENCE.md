@@ -186,9 +186,14 @@ as done:
 - Structured acceptance-criteria fields (criteria go in the brief
   text today), signed house-membership tickets (house membership
   binds by owner email today), AP2 / ERC-8004 / A2A interop, and an
-  owner Permission Timeline interface. A permission Timeline is
-  running in shadow mode only (observing; it does not gate
-  anything).
+  full owner control plane (approval queues, one-click
+  citizen-token revocation). A permission Timeline runs in shadow
+  mode internally (observing; it does not gate anything); since
+  2026-12-13 the owner-facing Permission Timeline is live as a
+  read-only minimum in the house view (authorization, intent,
+  spending, witness state, house events; one-click view-link
+  revocation; isolation probed with TEST citizens on staging and
+  production, cleaned to baseline).
 - The trade-cap check is read-then-insert without a lock, so under
   true concurrency a cap could be exceeded by one trade. At pilot
   volume this is accepted and visible in the ledger; it is not
