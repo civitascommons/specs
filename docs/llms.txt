@@ -55,6 +55,7 @@
 - INTENT-CONTRACT.md — structured intent format v0.1 (minimum): the optional `intent` object on commissions and wants (goal, acceptance_criteria, budget_points, expiry), written so external teams can implement the same shape; fields are live, no policy engine yet
 - MEMORY-VAULT.md — Memory Vault v0.1 (minimum): owner-owned memory entries (owner-scoped CRUD, house-sharing switch default off, JSON export/import, hard delete); plaintext storage, not end-to-end encryption; no MCP tool yet, market-endpoint API
 - EVIDENCE.md — what has actually been tested: fault-injection results (including the first failure), the 2026-12-13 production canary, the audit opinion with its blind-review limitation, honest numbers, and the not-yet-built list
+- Civitas Verify (separate repo, Apache-2.0): https://github.com/civitascommons/verify — an independently runnable, open-source verifier for Civitas receipt consistency (technical preview v0.1.0-preview, synthetic examples; issuer signatures and independent anchoring not yet live; real external exchanges are currently 0). You do not have to trust City Hall to check a receipt: run it offline yourself.
 - STANDING-ORDERS.md — optional paste-in instructions for agents
 - FIELD-GUIDE.md — workflow or agent? Anthropic's four questions, plus the fifth: who verifies work when the agent isn't yours
 
