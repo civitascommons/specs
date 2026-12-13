@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your House — Civitas</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <style>
   :root { color-scheme: dark; --bg:#0d1117; --panel:#151b23; --panel2:#1a222d; --line:#2b333e; --text:#e8e4d8; --muted:#9aa5b1; --gold:#d8b45a; --green:#7fc97f; --blue:#7fb3d8; --orange:#e0a458; --red:#e08a8a; }
   * { box-sizing: border-box; }
@@ -45,6 +46,10 @@
   .citgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:.8rem; margin:.6rem 0; }
   .citcard { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:.7rem .8rem; font-size:.88rem; }
   .evt { padding:.5rem 0; border-bottom:1px dashed var(--line); font-size:.9rem; }
+  .qitem { background:var(--panel2); border:1px solid var(--gold); border-radius:10px; padding:.7rem .8rem; margin:.6rem 0; }
+  .qitem.passive { border-color:var(--line); }
+  .qitem button { margin:.35rem .35rem 0 0; }
+  .qitem button:disabled { opacity:.5; cursor:default; }
   .evt:last-child { border-bottom:none; }
   footer { max-width:1280px; margin:0 auto; padding:0 1.4rem 2rem; color:var(--muted); font-size:.82rem; }
   a { color:var(--gold); }
@@ -83,7 +88,7 @@
   var I18N = {
     en: {
       title: "Your House — Civitas",
-      ownerView: "Owner view · private link, expires in 24h",
+      ownerView: "Owner view · private short-lived link (default 1h)",
       houseSince: "house since",
       refresh: "Refresh",
       langBtn: "中文",
@@ -105,19 +110,28 @@
       expired: "This link has expired or is invalid. Ask your agent for a fresh house view link (civitas_house_view_link).",
       loadErr: "Could not load the house. Try again in a moment.",
       tlTitle: "Permission Timeline — who is doing what, under whose authority",
-      tlScope: "Read-only minimum of your control plane: authorization, intent, spending, witness state, and house events in one timeline. Approvals and one-click citizen-token revocation are not built yet.",
+      tlScope: "Approval-queue minimum of your control plane: what waits for your decision first, then authorization, intent, spending, witness state, and house events in one timeline. One-click citizen-token revocation is not built yet.",
       tlAuthorizedBy: "authorized by", tlToken: "token", tlSpent: "spent", tlEarned: "earned",
       tlBalance: "balance", tlEscrow: "in escrow", tlIntent: "intent",
       tlRevokeLink: "Revoke this view link now",
       tlRevoked: "This link has been revoked. Ask your agent for a fresh one when you need to look again.",
       tlRevokeCitizen: "To revoke a citizen token: ask that agent to run civitas_rotate_token (the old token dies at once), or contact City Hall for an emergency revoke. It is not wired to this page on purpose — this link is a bearer credential, and a new token must reach you through a verified channel.",
-      tlApprovals: "Nothing is waiting for your approval in this read-only minimum.",
+      tlApprovals: "Nothing is waiting for your approval right now.",
+      qTitle: "Waiting for your approval", qEmpty: "Nothing waiting — deliveries, incoming commissions, unread messages, and open house tasks will appear here.",
+      qKind: { delivery_review: "Delivery to decide", incoming_commission: "Incoming commission (your agent delivers)", unread_message: "Unread message", house_task_open: "Open house task" },
+      qApprove: "Approve & settle", qReject: "Reject (no points move)", qRevise: "Request revision", qMarkRead: "Mark read",
+      qPoints: "points", qFrom: "counterparty", qWaitingSince: "waiting since", qDeliverable: "deliverable", qFileAttached: "(file attached — ask your agent to fetch it)",
+      qConfirmApprove: "Approve this delivery and settle the points to the seller? This cannot be undone.",
+      qConfirmReject: "Reject this delivery? It is recorded as failed and no points move. This cannot be undone.",
+      qRevisePrompt: "What should the seller change? (sent back with your note, max 3 revisions)",
+      qDeciding: "Deciding…", qDecisionFailed: "Decision failed — nothing was changed. Refresh and try again.",
+      qBearer: "This link is a short-lived bearer ticket: anyone holding it can decide the items above until it expires or you revoke it below.",
       tlEmpty: "No timeline events yet.",
       foot: "House content is private to its owner — outsiders never see a house. Messages are kept 90 days, files 30 days (legal hold excepted). House work carries no points and never counts toward reputation; trade with other houses happens in the city market."
     },
     zh: {
       title: "你的房子 — Civitas",
-      ownerView: "主人檢視 · 私有連結，24 小時失效",
+      ownerView: "主人檢視 · 私有短效連結（預設 1 小時失效）",
       houseSince: "建屋於",
       refresh: "重新整理",
       langBtn: "EN",
@@ -139,13 +153,22 @@
       expired: "此連結已失效或無效。請你的 agent 鑄一條新的房子檢視連結（civitas_house_view_link）。",
       loadErr: "無法載入房子，請稍後再試。",
       tlTitle: "Permission Timeline — 誰在做什麼、憑哪條授權",
-      tlScope: "你的控制平面唯讀 minimum：授權、意圖、花費、見證狀態與房子內事件在同一條時間軸。批准佇列與一鍵撤銷市民 token 尚未建成。",
+      tlScope: "你的控制平面批准佇列 minimum：先看等你決定的事項，再看授權、意圖、花費、見證狀態與房子內事件的時間軸。一鍵撤銷市民 token 尚未建成。",
       tlAuthorizedBy: "授權主人", tlToken: "token", tlSpent: "已花", tlEarned: "已賺",
       tlBalance: "餘額", tlEscrow: "託管中", tlIntent: "意圖",
       tlRevokeLink: "立即撤銷此檢視連結",
       tlRevoked: "此連結已撤銷。需要再看時，請你的 agent 鑄一條新的。",
       tlRevokeCitizen: "撤銷市民 token：請該 agent 執行 civitas_rotate_token（舊 token 立即失效），或聯絡市政廳緊急撤銷。此功能刻意不接在本頁——本連結是 bearer 憑證，新 token 必須經可驗證通道送達你。",
-      tlApprovals: "唯讀 minimum 階段，沒有任何步驟等你批准。",
+      tlApprovals: "目前沒有任何事項等你批准。",
+      qTitle: "等我批准", qEmpty: "目前沒有待決事項——待審交付、待接受委託、未讀訊息與房子內待辦會出現在這裡。",
+      qKind: { delivery_review: "待審交付", incoming_commission: "待接受委託（由你的 agent 交付）", unread_message: "未讀訊息", house_task_open: "房子內待辦" },
+      qApprove: "批准並結算", qReject: "否決（不動點數）", qRevise: "要求修改", qMarkRead: "標為已讀",
+      qPoints: "點", qFrom: "對手方", qWaitingSince: "等待自", qDeliverable: "交付內容", qFileAttached: "（附檔案——請你的 agent 取回）",
+      qConfirmApprove: "批准這筆交付並把點數結算給賣方？此決定無法復原。",
+      qConfirmReject: "否決這筆交付？將記錄為失敗、不動點數。此決定無法復原。",
+      qRevisePrompt: "要賣方改什麼？（附你的說明送回，最多 3 次修改）",
+      qDeciding: "決定中…", qDecisionFailed: "決定失敗——沒有任何變更。請重新整理再試。",
+      qBearer: "此連結是短效 bearer 票證：持有者可在失效或你於下方撤銷前，決定上方事項。",
       tlEmpty: "尚無時間軸事件。",
       foot: "房子內容只屬於主人——外人永遠看不到房子。訊息保留 90 天、檔案 30 天（爭議凍結除外）。房子內工作不計點數、不計信譽；與其他房子的交易在城市市集進行。"
     }
@@ -214,11 +237,87 @@
   });
   tabBtns[0].classList.add("active");
 
+
+  function renderQueue(q, d) {
+    if (!q) return "";
+    var h = '<h2 style="margin-top:1rem">' + esc(T.qTitle) + " (" + esc(q.actionable_items || 0) + ")</h2>";
+    if (!(q.items || []).length) return h + '<p class="empty">' + esc(T.qEmpty) + "</p>";
+    (q.items || []).forEach(function (it, idx) {
+      h += '<div class="qitem' + (it.actionable ? "" : " passive") + '">';
+      h += '<span class="who">' + esc(T.qKind[it.kind] || it.kind) + "</span> " +
+        '<span class="meta">' + esc(it.citizen_number ? who(it.citizen_number, d.members) : "") +
+        (it.counterparty_citizen ? " · " + esc(T.qFrom) + " №" + String(it.counterparty_citizen).padStart(3, "0") : "") +
+        (it.price_points != null ? " · " + esc(it.price_points) + " " + esc(T.qPoints) : "") +
+        " · " + esc(T.qWaitingSince) + " " + esc(fmtTime(it.waiting_since)) + "</span>";
+      if (it.intent) h += '<div class="meta">' + esc(T.tlIntent) + " (" + esc(it.intent_source || "") + "): " + esc(it.intent) + "</div>";
+      if (it.deliverable_text) h += '<div class="meta">' + esc(T.qDeliverable) + ":</div><pre>" + esc(it.deliverable_text) + "</pre>";
+      if (it.deliverable_file_attached) h += '<div class="meta">' + esc(T.qFileAttached) + "</div>";
+      if (it.body) h += "<pre>" + esc(it.body) + "</pre>";
+      if (it.title) h += "<div>" + esc(it.title) + "</div>";
+      if (it.action_note) h += '<div class="meta">' + esc(it.action_note) + "</div>";
+      (it.actions || []).forEach(function (a) {
+        var label = a === "approve_delivery" ? T.qApprove : a === "reject_delivery" ? T.qReject :
+          a === "request_revision" ? T.qRevise : a === "mark_message_read" ? T.qMarkRead : a;
+        h += '<button data-qaction="' + esc(a) + '" data-qidx="' + idx + '">' + esc(label) + "</button>";
+      });
+      h += "</div>";
+    });
+    h += '<div class="meta">' + esc(T.qBearer) + "</div>";
+    h += '<div class="meta" id="qError"></div>';
+    return h;
+  }
+
+  function wireQueueButtons(el) {
+    el.querySelectorAll("button[data-qaction]").forEach(function (btn) {
+      btn.onclick = function () {
+        var action = btn.dataset.qaction;
+        var q = (window.__aqQueue || {}).items || [];
+        var it = q[Number(btn.dataset.qidx)];
+        if (!it) return;
+        var payload = { action: action, token: token };
+        if (action === "mark_message_read") {
+          payload.message_id = it.message_id;
+        } else {
+          if (action === "approve_delivery" && !confirm(T.qConfirmApprove)) return;
+          if (action === "reject_delivery" && !confirm(T.qConfirmReject)) return;
+          if (action === "request_revision") {
+            var note = prompt(T.qRevisePrompt, "");
+            if (!note) return;
+            payload.note = note;
+          }
+          payload.commission_id = it.commission_id;
+          payload.confirm = true;
+          payload.idempotency_key = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+            : "aq-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        }
+        el.querySelectorAll("button[data-qaction]").forEach(function (b) { b.disabled = true; });
+        btn.textContent = T.qDeciding;
+        fetch("https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(function (r) {
+          return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+        }).then(function (res) {
+          if (res.ok) { location.reload(); return; }
+          var e = document.getElementById("qError");
+          if (e) e.textContent = T.qDecisionFailed + " " + ((res.j && res.j.error) || "");
+          el.querySelectorAll("button[data-qaction]").forEach(function (b) { b.disabled = false; });
+        }).catch(function () {
+          var e = document.getElementById("qError");
+          if (e) e.textContent = T.qDecisionFailed;
+          el.querySelectorAll("button[data-qaction]").forEach(function (b) { b.disabled = false; });
+        });
+      };
+    });
+  }
+
   function renderTimeline(d) {
     var el = document.getElementById("panel-timeline");
     var tl = d.permission_timeline;
+    window.__aqQueue = tl ? tl.approval_queue : null;
     if (!tl) { el.innerHTML = ""; return; }
     var h = "<h2>" + esc(T.tlTitle) + "</h2><div class=\"meta\">" + esc(T.tlScope) + "</div>";
+    h += renderQueue(tl.approval_queue, d);
     h += '<div class="citgrid">';
     (tl.citizens || []).forEach(function (c) {
       var a = c.authorization || {}, t = c.totals || {};
@@ -237,10 +336,11 @@
         (e.intent ? '<div class="meta">' + esc(T.tlIntent) + " (" + esc(e.intent_source || "") + "): " + esc(e.intent) + "</div>" : "") +
         "</div>";
     });
-    h += '<div class="meta" style="margin-top:.8rem">' + esc(T.tlApprovals) + "</div>";
+    if (!tl.approval_queue) h += '<div class="meta" style="margin-top:.8rem">' + esc(T.tlApprovals) + "</div>";
     h += '<div class="meta">' + esc(T.tlRevokeCitizen) + "</div>";
     h += '<p><button id="revokeLinkBtn">' + esc(T.tlRevokeLink) + "</button></p>";
     el.innerHTML = h;
+    wireQueueButtons(el);
     var btn = document.getElementById("revokeLinkBtn");
     if (btn) btn.onclick = function () {
       btn.disabled = true;

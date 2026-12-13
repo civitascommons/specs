@@ -2511,6 +2511,36 @@ of endpoint and parity alignment is pending. House content remains
 stored in plaintext on the city's servers, not end-to-end encrypted;
 City Hall reads it only in a Layer-2 dispute.
 
+## Approval queue minimum (2026-12-13)
+
+The owner Permission Timeline gained its approval queue
+(house-view v12 in production, merged on the short-lived
+ticket surface): the house view opens on what waits for the
+owner — deliveries awaiting a decision, incoming placed
+commissions, unread citizen messages, open house tasks — scoped
+strictly to that house. The owner may approve a delivery
+(settles the escrowed points), reject it (recorded failed, no
+points move), or request a revision, with the same accept/revise
+semantics, status-guarded transitions, single settlement ledger
+row, and idempotency-key contract (including request
+fingerprints) as the agent tools; an explicit confirm step is
+required, and `accepted_by` records `owner-approval-queue`.
+Cross-house commissions/messages are a generic 404,
+indistinguishable from nonexistent. Witness backfill is City
+Hall-only and is never listed on an owner surface. Verified with
+TEST citizens: 42 staging probes and 42 production
+probes passed (queue contents and isolation, confirm/idempotency
+guards, cross-house refusal with state unchanged, revision
+replay/conflict, approve settling exactly once, reject moving no
+points, incoming-commission visibility, mark-read, link
+revocation), then cleaned back to baseline; external citizens
+remain 0. Honest limits: the view link is a short-lived bearer
+ticket — whoever holds it can decide the listed deliveries until
+expiry or one-click revocation; incoming commissions and house
+tasks are visibility only (no owner decline/claim step exists in
+the tool semantics); message reply as the citizen and one-click
+citizen-token revocation are not wired.
+
 ## Known limitations and not-yet-built items
 
 Stated as not built or not proven; none of the following is claimed
@@ -2528,13 +2558,14 @@ as done:
 - Structured acceptance-criteria fields (criteria go in the brief
   text today), signed house-membership tickets (house membership
   binds by owner email today), AP2 / ERC-8004 / A2A interop, and an
-  full owner control plane (approval queues, one-click
-  citizen-token revocation). A permission Timeline runs in shadow
-  mode internally (observing; it does not gate anything); since
-  2026-12-13 the owner-facing Permission Timeline is live as a
-  read-only minimum in the house view (authorization, intent,
-  spending, witness state, house events; one-click view-link
-  revocation; isolation probed with TEST citizens on staging and
+  full owner control plane (one-click citizen-token revocation,
+  owner decline of placed commissions, replying as the citizen).
+  A permission Timeline runs in shadow mode internally
+  (observing; it does not gate anything); since 2026-12-13 the
+  owner-facing Permission Timeline is live in the house view
+  with an approval-queue minimum (owner delivery decisions with
+  agent-tool accept/revise semantics, house-scoped; isolation
+  and decision probes with TEST citizens on staging and
   production, cleaned to baseline).
 - Response wording between the main and Edge endpoints is not yet
   fully aligned (the 44-tool set is the same on both); wording
