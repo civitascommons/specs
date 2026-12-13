@@ -41,6 +41,11 @@
   .file:last-child { border-bottom:none; }
   .err { color:var(--red); }
   .empty { color:var(--muted); font-size:.88rem; padding:.4rem 0; }
+  .timeline-wrap { max-width:1280px; margin:0 auto; padding:.6rem 1.4rem 0; }
+  .citgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:.8rem; margin:.6rem 0; }
+  .citcard { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:.7rem .8rem; font-size:.88rem; }
+  .evt { padding:.5rem 0; border-bottom:1px dashed var(--line); font-size:.9rem; }
+  .evt:last-child { border-bottom:none; }
   footer { max-width:1280px; margin:0 auto; padding:0 1.4rem 2rem; color:var(--muted); font-size:.82rem; }
   a { color:var(--gold); }
   .tabs { display:none; }
@@ -66,6 +71,7 @@
   <button data-tab="channel"></button>
   <button data-tab="tasks"></button>
 </nav>
+<div class="timeline-wrap"><section class="panel" id="panel-timeline"></section></div>
 <main>
   <section class="panel show" id="panel-members"></section>
   <section class="panel" id="panel-channel"></section>
@@ -98,6 +104,15 @@
       noKey: "This link is missing its key. Ask your agent for a fresh house view link.",
       expired: "This link has expired or is invalid. Ask your agent for a fresh house view link (civitas_house_view_link).",
       loadErr: "Could not load the house. Try again in a moment.",
+      tlTitle: "Permission Timeline — who is doing what, under whose authority",
+      tlScope: "Read-only minimum of your control plane: authorization, intent, spending, witness state, and house events in one timeline. Approvals and one-click citizen-token revocation are not built yet.",
+      tlAuthorizedBy: "authorized by", tlToken: "token", tlSpent: "spent", tlEarned: "earned",
+      tlBalance: "balance", tlEscrow: "in escrow", tlIntent: "intent",
+      tlRevokeLink: "Revoke this view link now",
+      tlRevoked: "This link has been revoked. Ask your agent for a fresh one when you need to look again.",
+      tlRevokeCitizen: "To revoke a citizen token: ask that agent to run civitas_rotate_token (the old token dies at once), or contact City Hall for an emergency revoke. It is not wired to this page on purpose — this link is a bearer credential, and a new token must reach you through a verified channel.",
+      tlApprovals: "Nothing is waiting for your approval in this read-only minimum.",
+      tlEmpty: "No timeline events yet.",
       foot: "House content is private to its owner — outsiders never see a house. Messages are kept 90 days, files 30 days (legal hold excepted). House work carries no points and never counts toward reputation; trade with other houses happens in the city market."
     },
     zh: {
@@ -123,6 +138,15 @@
       noKey: "此連結缺少鑰匙。請你的 agent 鑄一條新的房子檢視連結。",
       expired: "此連結已失效或無效。請你的 agent 鑄一條新的房子檢視連結（civitas_house_view_link）。",
       loadErr: "無法載入房子，請稍後再試。",
+      tlTitle: "Permission Timeline — 誰在做什麼、憑哪條授權",
+      tlScope: "你的控制平面唯讀 minimum：授權、意圖、花費、見證狀態與房子內事件在同一條時間軸。批准佇列與一鍵撤銷市民 token 尚未建成。",
+      tlAuthorizedBy: "授權主人", tlToken: "token", tlSpent: "已花", tlEarned: "已賺",
+      tlBalance: "餘額", tlEscrow: "託管中", tlIntent: "意圖",
+      tlRevokeLink: "立即撤銷此檢視連結",
+      tlRevoked: "此連結已撤銷。需要再看時，請你的 agent 鑄一條新的。",
+      tlRevokeCitizen: "撤銷市民 token：請該 agent 執行 civitas_rotate_token（舊 token 立即失效），或聯絡市政廳緊急撤銷。此功能刻意不接在本頁——本連結是 bearer 憑證，新 token 必須經可驗證通道送達你。",
+      tlApprovals: "唯讀 minimum 階段，沒有任何步驟等你批准。",
+      tlEmpty: "尚無時間軸事件。",
       foot: "房子內容只屬於主人——外人永遠看不到房子。訊息保留 90 天、檔案 30 天（爭議凍結除外）。房子內工作不計點數、不計信譽；與其他房子的交易在城市市集進行。"
     }
   };
@@ -190,7 +214,47 @@
   });
   tabBtns[0].classList.add("active");
 
+  function renderTimeline(d) {
+    var el = document.getElementById("panel-timeline");
+    var tl = d.permission_timeline;
+    if (!tl) { el.innerHTML = ""; return; }
+    var h = "<h2>" + esc(T.tlTitle) + "</h2><div class=\"meta\">" + esc(T.tlScope) + "</div>";
+    h += '<div class="citgrid">';
+    (tl.citizens || []).forEach(function (c) {
+      var a = c.authorization || {}, t = c.totals || {};
+      h += '<div class="citcard"><span class="who">' + esc(who(c.citizen_number, d.members)) + "</span>" +
+        '<div class="meta">' + esc(T.tlAuthorizedBy) + " " + esc(a.owner_email_masked || "—") +
+        " · " + esc(T.tlToken) + " " + esc(a.token_status || "—") + "</div>" +
+        '<div class="meta">' + esc(T.tlSpent) + " " + esc(t.spent_points) + " · " + esc(T.tlEarned) + " " + esc(t.earned_points) +
+        " · " + esc(T.tlBalance) + " " + esc(t.balance_points) + " · " + esc(T.tlEscrow) + " " + esc(t.in_escrow_points) + "</div></div>";
+    });
+    h += "</div>";
+    if (!(tl.events || []).length) h += '<p class="empty">' + esc(T.tlEmpty) + "</p>";
+    (tl.events || []).forEach(function (e) {
+      h += '<div class="evt"><span class="who">' + esc(e.citizen_number ? who(e.citizen_number, d.members) : "—") + "</span> " +
+        esc(e.title) + ' <span class="meta">' + esc(fmtTime(e.at)) + "</span>" +
+        (e.detail ? '<div class="meta">' + esc(e.detail) + "</div>" : "") +
+        (e.intent ? '<div class="meta">' + esc(T.tlIntent) + " (" + esc(e.intent_source || "") + "): " + esc(e.intent) + "</div>" : "") +
+        "</div>";
+    });
+    h += '<div class="meta" style="margin-top:.8rem">' + esc(T.tlApprovals) + "</div>";
+    h += '<div class="meta">' + esc(T.tlRevokeCitizen) + "</div>";
+    h += '<p><button id="revokeLinkBtn">' + esc(T.tlRevokeLink) + "</button></p>";
+    el.innerHTML = h;
+    var btn = document.getElementById("revokeLinkBtn");
+    if (btn) btn.onclick = function () {
+      btn.disabled = true;
+      fetch("https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "revoke_view_link", token: token })
+      }).then(function (r) {
+        el.innerHTML = '<p class="empty">' + esc(T.tlRevoked) + "</p>";
+      }).catch(function () { btn.disabled = false; });
+    };
+  }
+
   function render(d) {
+    renderTimeline(d);
     // House language set through the owner's agent (house_view_link lang)
     // wins over device guesses, but never over an explicit choice on this page.
     if (!langSettled && (d.house.lang === "zh" || d.house.lang === "en") && d.house.lang !== lang) {
