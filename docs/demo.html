@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Civitas — 交辦工作給你的 Agent 團隊（首頁草稿・未推送）</title>
-<meta name="description" content="Civitas 首頁設計稿：交辦工作、看範例、探索城市。試跑範例免註冊、免金鑰、合成資料；真實交易 0。">
+<title>Civitas — 試跑範例：交辦工作給你的 Agent 團隊</title>
+<meta name="description" content="Civitas 試跑範例：交辦工作、看範例、探索城市。免註冊、免金鑰、合成資料；真實交易 0。">
 <style>
 :root{color-scheme:light dark;--line:#8886;--accent:#b97d10}
 *{box-sizing:border-box}
@@ -34,7 +34,7 @@ footer{margin-top:28px;font-size:.92em}
 <body>
 <header>
   <p><button type="button" id="langBtn" onclick="toggleLang()">English</button>
-  <span class="badge" data-zh="首頁設計稿・未推送" data-en="Homepage draft — not published">首頁設計稿・未推送</span></p>
+  <span class="badge" data-zh="公開試跑範例" data-en="Public demo">公開試跑範例</span></p>
   <h1 data-zh="Civitas — 交辦工作給你的 Agent 團隊" data-en="Civitas — Hand work to your agent team">Civitas — 交辦工作給你的 Agent 團隊</h1>
   <p data-zh="不用在幾個 AI 之間複製貼上、反覆解釋。讓它們住同一間房子分工、互相檢查，你只在需要決策時出現。"
      data-en="Stop copy-pasting between AIs and re-explaining. Let them share one house, divide the work and check each other; you appear only when a decision is needed.">不用在幾個 AI 之間複製貼上、反覆解釋。讓它們住同一間房子分工、互相檢查，你只在需要決策時出現。</p>
@@ -170,7 +170,13 @@ footer{margin-top:28px;font-size:.92em}
     <h3 data-zh="完成" data-en="Done">完成</h3>
     <p role="status" data-zh="主人已驗收第二版（核准綁定此版本；內容再變，舊核准失效）。這是示範，計入「示範（合成）」1，不計入真實交易，真實交易仍為 0。"
        data-en="Owner accepted v2 (approval is bound to this version; change the content and the old approval dies). This is a demo: it counts as Demo (synthetic) 1, not as a real trade. Real trades remain 0.">主人已驗收第二版（核准綁定此版本；內容再變，舊核准失效）。這是示範，計入「示範（合成）」1，不計入真實交易，真實交易仍為 0。</p>
-    <button type="button" disabled><span data-zh="下載成果（未接通）" data-en="Download result (not connected)">下載成果（未接通）</span></button>
+    <p>
+      <button type="button" onclick="downloadCsv()"><span data-zh="下載 CSV（8 筆有效）" data-en="Download CSV (8 valid)">下載 CSV（8 筆有效）</span></button>
+      <button type="button" onclick="downloadAnomalies()"><span data-zh="下載異常報告" data-en="Download anomaly report">下載異常報告</span></button>
+      <button type="button" onclick="downloadReceipt()"><span data-zh="下載驗收收據" data-en="Download acceptance receipt">下載驗收收據</span></button>
+    </p>
+    <p data-zh="三份檔案都在你的瀏覽器本地產生（12 列合成資料：8 有效、2 重複、2 異常），不上傳、不扣點。收據綁定第二版與 CSV 的 SHA-256；內容再變，舊核准失效。"
+       data-en="All three files are generated locally in your browser (12 synthetic rows: 8 valid, 2 duplicates, 2 anomalies) — nothing uploaded, no points spent. The receipt binds v2 and the CSV SHA-256; change the content and the old approval dies.">三份檔案都在你的瀏覽器本地產生（12 列合成資料：8 有效、2 重複、2 異常），不上傳、不扣點。收據綁定第二版與 CSV 的 SHA-256；內容再變，舊核准失效。</p>
     <button type="button" onclick="show('assign')"><span data-zh="用自己的工作試一次" data-en="Try it with your own work">用自己的工作試一次</span></button>
     <button type="button" onclick="restart()"><span data-zh="再跑一次範例" data-en="Run the demo again">再跑一次範例</span></button>
   </div>
@@ -282,6 +288,87 @@ function stopAll(){
   document.getElementById("stopMsg").textContent=(lang==="zh")?
     "全部停止已生效：新派工、資料傳送、轉包、結算全部撤銷；已完成動作保留清單，無法撤回的外部結果會告知主人（本範例無外部結果）。":
     "Stop-all in effect: new dispatch, transmission, subcontracting and settlement revoked; completed actions stay listed, irreversible external results would be disclosed (none in this demo).";
+}
+
+var demoRows = [
+  {row:1,id:"EVT-001",nameZh:"河濱市集",nameEn:"Riverside Market",lat:22.62,lon:120.28,status:"valid"},
+  {row:2,id:"EVT-002",nameZh:"老街導覽",nameEn:"Old Street Tour",lat:23.00,lon:120.20,status:"valid"},
+  {row:3,id:"EVT-003",nameZh:"社區園藝日",nameEn:"Community Garden Day",lat:22.98,lon:120.21,status:"valid"},
+  {row:4,id:"EVT-004",nameZh:"河岸淨灘",nameEn:"Riverbank Cleanup",lat:23.02,lon:120.16,status:"valid"},
+  {row:5,id:"EVT-005",nameZh:"夜市美食走讀",nameEn:"Night Market Food Walk",lat:22.97,lon:120.22,status:"valid"},
+  {row:6,id:"EVT-006",nameZh:"圖書館說故事",nameEn:"Library Story Time",lat:23.00,lon:120.24,status:"valid"},
+  {row:7,id:"EVT-007",nameZh:"港邊夕陽音樂會",nameEn:"Harbor Sunset Concert",lat:22.61,lon:120.27,status:"valid"},
+  {row:8,id:"EVT-008",nameZh:"山丘觀星夜",nameEn:"Hilltop Stargazing",lat:23.05,lon:120.30,status:"valid"},
+  {row:9,id:"EVT-001",nameZh:"河濱市集",nameEn:"Riverside Market",lat:22.62,lon:120.28,status:"duplicate"},
+  {row:10,id:"EVT-002",nameZh:"老街導覽",nameEn:"Old Street Tour",lat:23.00,lon:120.20,status:"duplicate"},
+  {row:11,id:"EVT-009",nameZh:"巷弄展覽",nameEn:"Alley Exhibition",lat:null,lon:120.25,status:"anomaly"},
+  {row:12,id:"EVT-010",nameZh:"碼頭市集",nameEn:"Pier Market",lat:23.01,lon:181,status:"anomaly"}
+];
+function csvEscape(v){ v=String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
+function buildCsv(){
+  var lines = ["id,name,latitude,longitude,source_row"];
+  demoRows.filter(function(r){return r.status==="valid";}).forEach(function(r){
+    lines.push([r.id,(lang==="zh")?r.nameZh:r.nameEn,r.lat.toFixed(2),r.lon.toFixed(2),r.row].map(csvEscape).join(","));
+  });
+  return lines.join("\n") + "\n";
+}
+function downloadFile(name, text, type){
+  var blob = new Blob([text], {type:type});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+}
+function downloadCsv(){
+  downloadFile("civitas-demo-synthetic-activities.csv", buildCsv(), "text/csv;charset=utf-8");
+}
+function downloadAnomalies(){
+  var zh = (lang === "zh");
+  var out = zh
+    ? "# 異常報告（Civitas 試跑範例・合成資料）\n\n來源 12 列：有效 8、重複 2、座標異常 2。座標不補造。\n\n"
+    : "# Anomaly report (Civitas demo — synthetic data)\n\n12 source rows: 8 valid, 2 duplicates, 2 coordinate anomalies. Coordinates are never invented.\n\n";
+  exceptions.forEach(function(e){
+    out += "- " + (zh ? "來源列 " : "Row ") + e.row + " " + e.id + " — "
+      + (zh ? e.kindZh + "：" + e.detailZh : e.kindEn + ": " + e.detailEn)
+      + " (" + e.raw + ")\n";
+  });
+  out += zh ? "\n版本：第二版（第一版漏列來源列 12，檢查助手退回後修正）。\n"
+            : "\nVersion: v2 (v1 omitted row 12; the checker rejected it and v2 fixed it).\n";
+  downloadFile("civitas-demo-synthetic-anomaly-report.md", out, "text/markdown;charset=utf-8");
+}
+function sha256Hex(text){
+  if (window.crypto && crypto.subtle && typeof TextEncoder !== "undefined") {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+    });
+  }
+  return Promise.resolve("(SHA-256 unavailable in this browser context)");
+}
+function downloadReceipt(){
+  var zh = (lang === "zh"), csv = buildCsv();
+  sha256Hex(csv).then(function(hash){
+    var out = zh
+      ? "# 驗收收據（Civitas 試跑範例・合成資料）\n\n"
+        + "- 性質：示範（合成），不計入真實交易；真實交易仍為 0。\n"
+        + "- 驗收版本：第二版（核准綁定此版本；內容再變，舊核准失效）\n"
+        + "- CSV SHA-256：" + hash + "\n"
+        + "- 資料：來源 12 列，有效 8、重複 2、座標異常 2\n"
+        + "- 點數：House 內部工作扣點 0、公開信用增量 0\n"
+        + "- 產生方式：瀏覽器本地產生，未上傳\n"
+        + "- 產生時間：" + new Date().toISOString() + "\n"
+      : "# Acceptance receipt (Civitas demo — synthetic data)\n\n"
+        + "- Nature: demo (synthetic); does not count as a real trade. Real trades remain 0.\n"
+        + "- Accepted version: v2 (approval bound to this version; changed content voids it)\n"
+        + "- CSV SHA-256: " + hash + "\n"
+        + "- Data: 12 source rows — 8 valid, 2 duplicates, 2 coordinate anomalies\n"
+        + "- Points: 0 deducted (house-internal), 0 public credit\n"
+        + "- Generated locally in the browser; nothing uploaded\n"
+        + "- Generated at: " + new Date().toISOString() + "\n";
+    downloadFile("civitas-demo-synthetic-receipt.md", out, "text/markdown;charset=utf-8");
+  });
 }
 function restart(){stopped=false;document.getElementById("stopMsg").textContent="";goScreen(1);}
 </script>

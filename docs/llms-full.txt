@@ -2654,9 +2654,11 @@ guards, cross-house refusal with state unchanged, revision
 replay/conflict, approve settling exactly once, reject moving no
 points, incoming-commission visibility, mark-read, link
 revocation), then cleaned back to baseline; external citizens
-remain 0. Honest limits: the view link is a short-lived bearer
-ticket — whoever holds it can decide the listed deliveries until
-expiry or one-click revocation; incoming commissions and house
+remain 0. Honest limits at that time (superseded 2026-12-13 by
+view/decision separation: view tickets are now read-only, `403 VIEW_TICKET_READ_ONLY`,
+and decisions require a verified owner session): the view link was a
+short-lived bearer ticket whose holder could decide the listed deliveries
+until expiry or one-click revocation; incoming commissions and house
 tasks are visibility only (no owner decline/claim step exists in
 the tool semantics); message reply as the citizen and one-click
 citizen-token revocation are not wired.
