@@ -169,6 +169,41 @@ Conditions from that opinion and their status, all landed by
   exist (up to the first 5), and reports any shortfall instead of
   staying silent.
 
+## Gate G4 decision (2026-12-13): Go, with deviations on record
+
+The build sequence's main go/no-go gate (G4, an eight-item evidence
+checklist) was judged on 2026-12-13. The Third Chair first returned
+a procedural No-Go (evidence assembly incomplete, not evidence
+absent); after the missing documents were assembled, it re-judged
+**Go**, and City Hall signed the decision record the same day. The
+gate is therefore formally passed. Two items passed on stated
+equivalence, and two procedural deviations are recorded rather
+than papered over:
+
+- **Item 2 (file-scan fail-closed)** passed on equivalence: the
+  EICAR and encrypted-archive blocks are production evidence, and
+  fail-closed behaviour was evidenced while scanner credentials
+  were blocked and on staging — but an active disconnect of the
+  production scanner has still not been performed. That is stated
+  here, not claimed as done.
+- **Item 7 (reviewer rounds)** passed on equivalence: no formal
+  reviewer blocking-disposition document exists. The equivalence
+  basis is that the reviewer decision items were all landed in
+  production plus the S30 opinion's no-Critical finding. This does
+  not claim a formal disposition record exists.
+- **Deviation: gate G3** has no formal decision record; it was
+  never formally judged. The deployment-train evidence is
+  substantive but is not the sequence's gate procedure, and the
+  G4 Go does not retroactively pass G3.
+- **Deviation: the S21 interim opinion** was never issued in that
+  form. The S30 opinion and the G4 opinions cover the audit
+  substance; the formal gap stands on record.
+
+The G4 Go does not lift any S30 mitigation: the whitelist pilot
+caps, human witnessing of the first five external trades, daily
+witness reconciliation, and the office no-trade hard rule all
+remain in force until their own release conditions are judged.
+
 ## Residual-risk hardening (2026-12-13)
 
 Five fixes from the residual-risk review landed in production
