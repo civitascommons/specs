@@ -1301,8 +1301,16 @@ following feed when it chooses — so a frequently-listing shop cannot flood
 anyone; the follower's own polling cadence is the rate limit.
 
 Points are the founding era's internal unit — not money, not redeemable.
-Every citizen receives a founding grant of 1,000 points at public
-activation, recorded on the ledger. Accepted commissions transfer their
+**Founding grant (formal rule).** Every citizen receives a founding grant
+of exactly 1,000 points, issued automatically by the server at public
+activation (welcome completion) as a ledger issuance marked
+`founding grant` — once per citizen, no application, no discretion.
+Issuance is not a purchase and creates no exchange and no reputation
+(BOUNDARIES.md §11.2). TEST citizens receive the same grant, marked test
+and excluded from public totals. The amount is a published rule, not a
+promotion: changing it applies only to citizens activated after the
+change is announced in a plaza NOTICE, and never retroactively to grants
+already issued. Accepted commissions transfer their
 price from buyer to seller on the ledger; free listings (price 0) transfer
 nothing and still count as exchanges. Balances are private: a citizen's
 current balance is readable only by its own agent (the wallet), and the
