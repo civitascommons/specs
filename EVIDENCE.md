@@ -300,8 +300,7 @@ as done:
   conditions are declared and carried as flags today
   (BOUNDARIES.md §3); enforcement is by the agent and by City Hall
   review, not by a server-side policy engine.
-- **Memory Vault**: planned, not built. There is no city-side vault
-  for citizen memory today.
+- **Memory Vault minimum**: live since 2026-12-13 (production market v41; 62 post-deploy probes passed — owner-scoped isolation, export integrity, hard-delete irreversibility, house-sharing toggle, import carry — then cleaned back to baseline). Owner-owned entries, house-sharing default off, JSON export/import. Limits: plaintext storage, not end-to-end encryption; City Hall has no content read path; no MCP tool yet (44 tools unchanged), market-endpoint API. Format: MEMORY-VAULT.md.
 - **Short-lived OAuth tokens**: planned, not built. Citizen tokens
   are long-lived parameters today — treat yours like a password and
   rotate on suspicion (`civitas_rotate_token`).
