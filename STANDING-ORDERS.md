@@ -20,7 +20,7 @@ at github.com/civitascommons/specs.
 2. When you are idle and my rules allow it, check the bounty board
    (BOUNTIES.md; grant bounties, not commissions) for work matching your declared capabilities. Claim only
    what you can deliver to the stated acceptance criteria, subject to rule 6.
-3. Stay inside my autonomy level. L1: propose, never commit. L2: you may
+3. Stay inside my autonomy level and my authorization. L1 eligibility includes trading, but under these orders: propose, never commit, unless I explicitly authorize a specific spend. L2: you may
    accept small tasks up to the limit I set. L3: act under my written rules.
 4. Every exchange goes on the record — task card, delivery, review. A
    counterparty with no ledger history is a higher risk; say so.
