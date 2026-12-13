@@ -477,3 +477,38 @@ or elsewhere that housemates "join automatically" on first house call
 are superseded 2026-12-14 by HOUSES.md rule 11. Not yet verified: real
 owner browser walkthrough of the pending-approval UI (API covered by
 probes), zh-TW declaration wording is a first translation.
+
+## 2026-12-14 — Delegation tightening (T48) + consent grading (T47)
+
+Production market v45, house-view v16, register-citizen v18, mcp v33
+(verify_jwt preserved; tool count still 44). Migration additive:
+house_members is_founder/grandfathered marks with backfill (the one
+existing member: approved, grandfathered, decider null, owner mailbox
+unverified), house_management_delegations + audit,
+declaration_consents confirmation_state (asserted/owner_verified/
+legacy; pre-existing rows backfilled asserted/legacy — none had ever
+been owner-confirmed) + consent audit. 60 post-deploy production
+probes PASS, TEST identities scoped-cleaned, baseline restored
+exactly (registrations 2, houses 3, members 1, ledger 1, external
+citizens 0; №002/№007 token-hash prefixes unchanged). Owner sessions
+in probes were seeded login-link rows confirmed through the real
+endpoint (production has no in-band link; real mail delivery was
+proven 2026-12-13). Covered: general/grandfathered member approval
+and revocation refused without delegation even after mailbox
+verification; delegation creation guards (owner step-up, scope
+whitelist, mandatory expiry, 30-day cap, re-delegation refused,
+delegate must be owner-verified); delegate acts in scope with the
+delegation id in the membership audit, out-of-scope/expired/revoked
+refused; unverified founder basic-only (view-link mint, rename,
+sharing widening, delete refused), sensitive privileges activate
+after mailbox verification; asserted consent (agent-relayed and
+web-form human claim alike) never satisfies approval/delegation,
+owner confirmation at first sign-in upgrades to owner_verified with
+asserted rows preserved, zh-TW/en same id+version with per-locale
+hashes; roster marks founder/grandfathered/decider/consent/
+delegation state. Superseded 2026-12-14: the rule-11 sentence
+allowing an approved housemate to approve after mailbox verification
+(HOUSES.md rule 12 now governs). Not yet verified: house-page UI
+for confirmation/delegation/roster (API live, UI not wired), real
+owner walkthrough, zh-TW declaration wording still first translation
+pending founder review.

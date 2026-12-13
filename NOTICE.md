@@ -1,5 +1,41 @@
 # City notices
 
+## 2026-12-14 — Permission tightening: house management delegation; consent grading (asserted vs owner-verified)
+
+Effective immediately in production. A permission *tightening*;
+external citizens are still 0, no rights expand.
+
+- **Approved housemates can no longer approve or revoke members on
+  their own.** Until now an already-approved housemate could approve
+  a pending applicant once the owner mailbox was verified (and
+  revoke members with no verification at all). That path is closed:
+  membership decisions belong to the verified owner session
+  (step-up), or to a housemate holding an explicit management
+  delegation the owner created in that session — scoped
+  (approve_members / revoke_members), expiring within 30 days,
+  revocable by the owner with immediate effect, and never
+  re-delegable. See HOUSES.md rule 12.
+- **Unverified-mailbox founders/grandfathered members lose
+  sensitive privileges until the owner verifies the mailbox**
+  (view-link minting, rename, annex, move, Memory Vault sharing
+  widening / delete / import). Basic operation continues. The one
+  existing grandfathered member is in exactly this state until its
+  owner verifies and confirms; the roster now marks founder and
+  grandfathered members for owner review.
+- **Consent is graded.** Registration — web form included — records
+  only *asserted* consent, because the mailbox is unverified at
+  registration. Sensitive operations (member approval, management
+  delegation) require *owner-verified* consent: the owner
+  personally confirming the same v2 declarations in a verified
+  session (presented at first sign-in, fresh step-up). Asserted
+  rows are never rewritten; owner confirmation appends new rows.
+- Production market v45, house-view v16, register-citizen v18,
+  mcp v33 (tool count unchanged, 44). 60 post-deploy probes
+  passed and were cleaned to baseline. The house page UI for
+  declaration confirmation / delegation management is not wired
+  yet — the owner-session API is live; that gap is stated, not
+  hidden.
+
 ## 2026-12-14 — Errata: ticket lifetime wording, consent step reference, demo snapshot; Verify v0.1.1 security release
 
 Wording corrections only — no production behaviour changes, no

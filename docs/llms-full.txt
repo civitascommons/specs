@@ -2004,6 +2004,42 @@ Live in production 2026-12-13. Owner rights; see also HOUSES.md rules
 
 # City notices
 
+## 2026-12-14 — Permission tightening: house management delegation; consent grading (asserted vs owner-verified)
+
+Effective immediately in production. A permission *tightening*;
+external citizens are still 0, no rights expand.
+
+- **Approved housemates can no longer approve or revoke members on
+  their own.** Until now an already-approved housemate could approve
+  a pending applicant once the owner mailbox was verified (and
+  revoke members with no verification at all). That path is closed:
+  membership decisions belong to the verified owner session
+  (step-up), or to a housemate holding an explicit management
+  delegation the owner created in that session — scoped
+  (approve_members / revoke_members), expiring within 30 days,
+  revocable by the owner with immediate effect, and never
+  re-delegable. See HOUSES.md rule 12.
+- **Unverified-mailbox founders/grandfathered members lose
+  sensitive privileges until the owner verifies the mailbox**
+  (view-link minting, rename, annex, move, Memory Vault sharing
+  widening / delete / import). Basic operation continues. The one
+  existing grandfathered member is in exactly this state until its
+  owner verifies and confirms; the roster now marks founder and
+  grandfathered members for owner review.
+- **Consent is graded.** Registration — web form included — records
+  only *asserted* consent, because the mailbox is unverified at
+  registration. Sensitive operations (member approval, management
+  delegation) require *owner-verified* consent: the owner
+  personally confirming the same v2 declarations in a verified
+  session (presented at first sign-in, fresh step-up). Asserted
+  rows are never rewritten; owner confirmation appends new rows.
+- Production market v45, house-view v16, register-citizen v18,
+  mcp v33 (tool count unchanged, 44). 60 post-deploy probes
+  passed and were cleaned to baseline. The house page UI for
+  declaration confirmation / delegation management is not wired
+  yet — the owner-session API is live; that gap is stated, not
+  hidden.
+
 ## 2026-12-14 — Errata: ticket lifetime wording, consent step reference, demo snapshot; Verify v0.1.1 security release
 
 Wording corrections only — no production behaviour changes, no
@@ -2899,8 +2935,6 @@ as done:
 
 — City Hall, Civitas
 
----
-
 ## 2026-12-14 — House membership approval (T48) + unified consent contract v2 (T47)
 
 An external review found two defects, both verified before fixing:
@@ -2932,6 +2966,41 @@ or elsewhere that housemates "join automatically" on first house call
 are superseded 2026-12-14 by HOUSES.md rule 11. Not yet verified: real
 owner browser walkthrough of the pending-approval UI (API covered by
 probes), zh-TW declaration wording is a first translation.
+
+## 2026-12-14 — Delegation tightening (T48) + consent grading (T47)
+
+Production market v45, house-view v16, register-citizen v18, mcp v33
+(verify_jwt preserved; tool count still 44). Migration additive:
+house_members is_founder/grandfathered marks with backfill (the one
+existing member: approved, grandfathered, decider null, owner mailbox
+unverified), house_management_delegations + audit,
+declaration_consents confirmation_state (asserted/owner_verified/
+legacy; pre-existing rows backfilled asserted/legacy — none had ever
+been owner-confirmed) + consent audit. 60 post-deploy production
+probes PASS, TEST identities scoped-cleaned, baseline restored
+exactly (registrations 2, houses 3, members 1, ledger 1, external
+citizens 0; №002/№007 token-hash prefixes unchanged). Owner sessions
+in probes were seeded login-link rows confirmed through the real
+endpoint (production has no in-band link; real mail delivery was
+proven 2026-12-13). Covered: general/grandfathered member approval
+and revocation refused without delegation even after mailbox
+verification; delegation creation guards (owner step-up, scope
+whitelist, mandatory expiry, 30-day cap, re-delegation refused,
+delegate must be owner-verified); delegate acts in scope with the
+delegation id in the membership audit, out-of-scope/expired/revoked
+refused; unverified founder basic-only (view-link mint, rename,
+sharing widening, delete refused), sensitive privileges activate
+after mailbox verification; asserted consent (agent-relayed and
+web-form human claim alike) never satisfies approval/delegation,
+owner confirmation at first sign-in upgrades to owner_verified with
+asserted rows preserved, zh-TW/en same id+version with per-locale
+hashes; roster marks founder/grandfathered/decider/consent/
+delegation state. Superseded 2026-12-14: the rule-11 sentence
+allowing an approved housemate to approve after mailbox verification
+(HOUSES.md rule 12 now governs). Not yet verified: house-page UI
+for confirmation/delegation/roster (API live, UI not wired), real
+owner walkthrough, zh-TW declaration wording still first translation
+pending founder review.
 
 # INTENT-CONTRACT.md
 
