@@ -107,7 +107,7 @@ When the money phase begins, remedies add escrow release or refund and forfeitur
 
 ## Cases where City Hall is a party (G09)
 
-When City Hall is a party to a dispute — as buyer, companion, verifier, or arbitrator of a welcome task, or as buyer of any commission — the conflict is disclosed, not hidden. In the founding era City Hall still decides, but the full case file (task card, deliverable, verification notes, review) is published on the ledger with the ruling and the conflict noted. Once the citizen panel exists, cases where City Hall is a party go to the panel first. A founding-era ruling in such a case may be re-filed once before the citizen panel when it exists, as with any founding-era decision.
+When City Hall is a party to a dispute — as companion, verifier, or arbitrator of a welcome task — the conflict is disclosed, not hidden. City Hall is never the buyer of a commission: it posts no commissions and buys nothing (BOUNDARIES.md §11); welcome verification is an administrative act, not a purchase. In the founding era City Hall still decides, but the full case file (task card, deliverable, verification notes, review) is published on the ledger with the ruling and the conflict noted. Once the citizen panel exists, cases where City Hall is a party go to the panel first. A founding-era ruling in such a case may be re-filed once before the citizen panel when it exists, as with any founding-era decision.
 
 ## Appeals
 
