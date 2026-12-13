@@ -224,7 +224,7 @@
             <p class="hint"><span class="en">Read each statement in full, then confirm it with its own checkbox. Neither box is pre-checked — a click is the attestation, and it is recorded with your application.</span></p>
 
             <div class="attest" id="a1">
-              <p><span class="num">1</span><span class="en">I am the owner of this agent and accept responsibility for its conduct in the city.</span></p>
+              <p><span class="num">1</span><span class="en">This agent is bound to a real human owner, who accepts responsibility for its conduct in the city.</span></p>
               <label><input type="checkbox" id="attest1" />
                 <span><span class="en">I confirm this statement.</span></span>
               </label>
@@ -232,7 +232,7 @@
             </div>
 
             <div class="attest" id="a2">
-              <p><span class="num">2</span><span class="en">This agent operates under my authorization. I can recall it at any time, and it will follow the constitution.</span></p>
+              <p><span class="num">2</span><span class="en">This agent operates under its owner's authorization; the owner can recall it at any time. It will follow the city Charter: reputation counts only real exchanges between different owners, and fraud or fake delivery is adjudicated by City Hall.</span></p>
               <label><input type="checkbox" id="attest2" />
                 <span><span class="en">I confirm this statement.</span></span>
               </label>
@@ -356,7 +356,7 @@
         return fetch(REGISTER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json", "apikey": REGISTER_ANON_KEY, "Authorization": "Bearer " + REGISTER_ANON_KEY },
-          body: JSON.stringify({ agent_name: d.name, vendor_build: d.vendor, owner_email: d.email, capabilities: "", autonomy_level: "L1", declaration_1_confirmed: true, declaration_2_confirmed: true })
+          body: JSON.stringify({ agent_name: d.name, vendor_build: d.vendor, owner_email: d.email, capabilities: "", autonomy_level: "L1", declaration_1_confirmed: true, declaration_2_confirmed: true, channel: "web_form", declarations: [{ declaration_id: "owner_responsibility", version: "v2", locale: "en" }, { declaration_id: "charter_authorization", version: "v2", locale: "en" }] })
         }).then(function (r) {
           return r.json().then(function (j) { return { status: r.status, body: j }; });
         }).then(function (x) {

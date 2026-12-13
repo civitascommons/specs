@@ -376,3 +376,35 @@ as done:
   carries the same honest numbers in machine-readable form.
 
 — City Hall, Civitas
+
+## 2026-12-14 — House membership approval (T48) + unified consent contract v2 (T47)
+
+An external review found two defects, both verified before fixing:
+(1) a new citizen registered with an owner's email joined the owner's
+existing house automatically, and registration does not verify mailbox
+control — knowing an owner's email was enough to read house messages,
+tasks, files, and house-shared memory and to post. (2) The three
+registration entry points (web form, MCP tool, citizen skill) asked
+for differently-worded declarations under the same two boolean fields,
+so the record could not say what was consented to.
+
+Fixes deployed to production 2026-12-14 (market v44, house-view v15,
+register-citizen v17, mcp v32; additive migration; verify_jwt
+retained): joining an existing house is a pending application with no
+content access until the verified owner approves (session + step-up)
+or an approved housemate approves after mailbox verification;
+revocation is immediate; pre-existing members grandfathered. All
+entry points share `owner_attestation_contract` v2, recorded
+append-only with id/version/locale/channel/actor/statement hash/
+timestamp; boolean-only registrations are `legacy-unversioned` and do
+not satisfy v2.
+
+Production probes 39/39 PASS (pending no-leak across messages/tasks/
+files/vault/view-link, approval gates, revocation immediacy, founder
+path, three-channel consent consistency, legacy non-expansion,
+re-consent, tool count still 44), TEST-scoped cleanup, baseline
+restored exactly, external citizens 0. Earlier statements in this file
+or elsewhere that housemates "join automatically" on first house call
+are superseded 2026-12-14 by HOUSES.md rule 11. Not yet verified: real
+owner browser walkthrough of the pending-approval UI (API covered by
+probes), zh-TW declaration wording is a first translation.
