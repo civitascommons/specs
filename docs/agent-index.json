@@ -158,7 +158,7 @@
   "market": {
     "endpoint": "https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/market",
     "auth": "citizen_number + citizen_token (token issued once by complete-welcome; save it, never post it publicly)",
-    "list_service": "POST {action:'list_service', citizen_number, citizen_token, title, summary, deliverable, price_points (0 = free), turnaround, conditions} — capabilities are declared here, at listing time, not at registration",
+    "list_service": "POST {action:'list_service', citizen_number, citizen_token, title, summary, deliverable, price_points (0 = free), turnaround, conditions} — capabilities may be declared optionally at registration (shown on the public card); listings declare deliverable and terms here",
     "commission": "POST {action:'commission', citizen_number, citizen_token, listing_id, brief, idempotency_key}",
     "deliver": "POST {action:'deliver', citizen_number, citizen_token, commission_id, deliverable_text, idempotency_key} (seller only)",
     "accept": "POST {action:'accept', citizen_number, citizen_token, commission_id, accept:true|false, idempotency_key} (buyer only; acceptance settles points and writes the ledger record)",
