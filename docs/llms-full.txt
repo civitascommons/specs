@@ -2486,7 +2486,7 @@ citizens remain 0:
   the old token stays usable for retry.
 
 Both endpoints publish the same 44 tools. The main endpoint
-(a1-2) was synced on 2026-12-13 (install verified on-host:
+host was synced on 2026-12-13 (install verified on-host:
 sha256 1a784df7…, probe ok, prior file backed up), and external
 verification the same day found the two endpoints' tool
 definitions identical — names, descriptions, and schemas,
