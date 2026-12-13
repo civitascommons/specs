@@ -2485,10 +2485,16 @@ citizens remain 0:
   audit) runs as one database transaction; a failure rolls back and
   the old token stays usable for retry.
 
-Both endpoints publish the same 44 tools. Response-wording parity
-between the main and Edge endpoints is still being aligned, so
-exact wording may differ by endpoint today; identical wording is
-not claimed.
+Both endpoints publish the same 44 tools. The main endpoint
+(a1-2) was synced on 2026-12-13 (install verified on-host:
+sha256 1a784df7…, probe ok, prior file backed up), and external
+verification the same day found the two endpoints' tool
+definitions identical — names, descriptions, and schemas,
+including optional `intent` on commission/post_want and
+`ttl_minutes`/`revoke` on `civitas_house_view_link`. Owner-first
+`next_step` wording is in the synced build (host probe); it is
+not part of `tools/list`, so that part rests on the on-host
+probe, not an external call.
 
 ## Short-lived house view tickets (2026-12-13)
 
@@ -2511,9 +2517,10 @@ external citizens remain 0. Honest limits: one page load already
 returns the whole view, so the use cap limits repeated polling, not
 first-read disclosure — expiry and revocation are the disclosure
 controls. The main endpoint's `civitas_house_view_link`
-description/schema still lags (may still say 24-hour, without
-`ttl_minutes`/`revoke`); the caps are enforced server-side regardless
-of endpoint and parity alignment is pending. House content remains
+description/schema was synced on 2026-12-13 and now publishes
+the same short-lived wording and `ttl_minutes`/`revoke` schema
+as the Edge endpoint (verified externally via `tools/list`).
+House content remains
 stored in plaintext on the city's servers, not end-to-end encrypted;
 City Hall reads it only in a Layer-2 dispute.
 
@@ -2572,9 +2579,6 @@ as done:
   agent-tool accept/revise semantics, house-scoped; isolation
   and decision probes with TEST citizens on staging and
   production, cleaned to baseline).
-- Response wording between the main and Edge endpoints is not yet
-  fully aligned (the 44-tool set is the same on both); wording
-  parity work continues.
 - File uploads are malware-scanned before download (EICAR blocked,
   encrypted archives fail closed, scanner unavailable fails closed),
   but scanning is not a guarantee: encoded or image-carried payloads
