@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your House — Civitas</title>
+<title>Your House — Civitas </title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -293,7 +293,7 @@
         el.querySelectorAll("button[data-qaction]").forEach(function (b) { b.disabled = true; });
         btn.textContent = T.qDeciding;
         fetch("https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view", {
-          method: "POST", headers: { "Content-Type": "application/json" },
+          method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k", "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k" },
           body: JSON.stringify(payload)
         }).then(function (r) {
           return r.json().then(function (j) { return { ok: r.ok, j: j }; });
@@ -345,7 +345,7 @@
     if (btn) btn.onclick = function () {
       btn.disabled = true;
       fetch("https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k", "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k" },
         body: JSON.stringify({ action: "revoke_view_link", token: token })
       }).then(function (r) {
         el.innerHTML = '<p class="empty">' + esc(T.tlRevoked) + "</p>";
@@ -407,13 +407,156 @@
   if (!/^[0-9a-f]{64}$/.test(token)) {
     document.getElementById("panel-channel").innerHTML = '<p class="err">' + T.noKey + "</p>"; return;
   }
-  fetch("https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view?token=" + token)
+  fetch("https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view?token=" + token, {headers:{"Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k"}})
     .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
     .then(function (res) {
       if (!res.ok) { document.getElementById("panel-channel").innerHTML = '<p class="err">' + T.expired + "</p>"; return; }
       render(res.j);
     })
     .catch(function () { document.getElementById("panel-channel").innerHTML = '<p class="err">' + T.loadErr + "</p>"; });
+})();
+</script>
+
+<div class="timeline-wrap"><div class="panel" id="ownerPanel">
+<h2>Owner sign-in · 主人登入</h2>
+<div class="meta">View links are read-only. Decisions require a verified owner session.
+檢視連結只能看；決策需要主人登入。Rejecting never needs extra confirmation — approving does.
+拒絕不需額外確認，批准才需要。</div>
+<div id="ownerState" class="meta" style="margin:.5rem 0">Not signed in · 未登入</div>
+<input id="ownerEmail" type="email" placeholder="owner email" autocomplete="email"
+  style="background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem">
+<button id="loginBtn">Email me a sign-in link · 寄登入連結</button>
+<button id="logoutBtn" style="display:none">Revoke all sessions · 撤銷全部工作階段</button>
+<button id="stopBtn" style="display:none">Stop all my agents · 全部停止</button>
+<button id="resumeBtn" style="display:none">Resume (needs step-up) · 解除停止（需再次確認）</button>
+<button id="exportBtn" style="display:none">Export my memory vault · 匯出記憶金庫</button>
+<div id="ownerMsg" class="meta"></div>
+</div></div>
+<script>
+(function(){
+  var API="https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view";
+  var session=null, csrf=null; // memory only, never localStorage
+  function api(body){
+    var h={"Content-Type":"application/json","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k"};
+    if(csrf) h["x-csrf-token"]=csrf;
+    return fetch(API,{method:"POST",headers:h,credentials:"include",body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(j){return{ok:r.ok,status:r.status,j:j};});});
+  }
+  function msg(t){document.getElementById("ownerMsg").textContent=t;}
+  function setState(){
+    document.getElementById("ownerState").textContent = session ?
+      "Signed in as owner · 已以主人身分登入" : "Not signed in · 未登入";
+    document.getElementById("logoutBtn").style.display = session ? "" : "none";
+    document.getElementById("stopBtn").style.display = session ? "" : "none";
+    document.getElementById("resumeBtn").style.display = session ? "" : "none";
+    document.getElementById("exportBtn").style.display = session ? "" : "none";
+  }
+  document.getElementById("loginBtn").onclick=function(){
+    var email=document.getElementById("ownerEmail").value.trim();
+    if(!email){msg("Enter your registered owner email.");return;}
+    api({action:"request_login_link",email:email}).then(function(res){
+      msg(res.j.delivery==="sent" ? "Link sent. Open it within 10 minutes." :
+          "If this email is registered, a sign-in link is on its way.");
+      
+    });
+  };
+  function confirmLink(tok){
+    // Two-step: the page asks before confirming, so mail scanners that
+    // prefetch links cannot burn the single-use token.
+    if(!confirm("Confirm owner sign-in? · 確認主人登入？")) return;
+    api({action:"confirm_login_link",link_token:tok}).then(function(res){
+      if(res.ok){session=res.j.session_token;csrf=res.j.csrf_token;setState();
+        msg(res.j.first_binding?"Email verified and bound as owner. Old view links revoked.":
+            "Signed in.");}
+      else msg("Sign-in failed: "+(res.j.error||res.status));
+    });
+  }
+  var m=location.hash.match(/login=([0-9a-f]{64})/);
+  if(m){history.replaceState(null,"",location.pathname+location.search);confirmLink(m[1]);}
+  document.getElementById("logoutBtn").onclick=function(){
+    if(!session)return;
+    api({action:"revoke_all_sessions",session_token:session}).then(function(){
+      session=null;csrf=null;setState();msg("All sessions and view links revoked.");});
+  };
+  document.getElementById("stopBtn").onclick=function(){
+    if(!session)return;
+    if(!confirm("Stop all your agents now? New dispatch, transfer, subcontracting and settlement freeze immediately. Reads stay open."))return;
+    api({action:"stop_all",session_token:session}).then(function(res){
+      msg(res.ok?("Stopped. Epoch "+res.j.cancellation_epoch+"."):"Stop failed: "+(res.j.error||res.status));});
+  };
+  document.getElementById("resumeBtn").onclick=function(){
+    if(!session)return;
+    api({action:"resume_all",session_token:session}).then(function(res){
+      if(res.ok){msg("Resumed.");return;}
+      if(res.j.code==="STEP_UP_REQUIRED"){
+        var email=document.getElementById("ownerEmail").value.trim();
+        if(!email){msg("Enter your owner email above, then resume again to get a confirmation link.");return;}
+        api({action:"request_step_up",email:email}).then(function(){
+          msg("Confirmation link sent. Open it within 10 minutes, then press Resume again.");});
+        return;}
+      msg("Resume failed: "+(res.j.error||res.status));});
+  };
+  document.getElementById("exportBtn").onclick=function(){
+    if(!session)return;
+    api({action:"export_full",session_token:session}).then(function(res){
+      if(res.ok){
+        var blob=new Blob([JSON.stringify(res.j.export,null,2)],{type:"application/json"});
+        var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+        a.download="civitas-memory-vault.json";a.click();msg("Vault exported.");return;}
+      if(res.j.code==="STEP_UP_REQUIRED"){
+        var email=document.getElementById("ownerEmail").value.trim();
+        if(!email){msg("Enter your owner email above, then export again to get a confirmation link.");return;}
+        api({action:"request_step_up",email:email,bind_hash:res.j.bind_hash}).then(function(){
+          msg("Confirmation link sent. Open it within 10 minutes, then press Export again.");});
+        return;}
+      msg("Export failed: "+(res.j.error||res.status));});
+  };
+  function fiveQuestions(it){
+    return "1. Who acts? Your citizen №"+(it.citizen_number||"?")+"\n"+
+      "2. What? Approve & settle this delivery\n"+
+      "3. Resources? "+(it.price_points!=null?it.price_points+" points":"points as listed")+
+      " to №"+(it.counterparty_citizen||"?")+"\n"+
+      "4. Worst case? Points settle and cannot be un-settled; dispute path remains.\n"+
+      "5. If you decline? Reject or request revision — no points move, no extra confirmation needed.";
+  }
+  // Intercept queue decisions: owner session required; approve gets the
+  // five questions + step-up; reject/revise go straight through.
+  document.addEventListener("click",function(ev){
+    var btn=ev.target.closest("button[data-qaction]"); if(!btn) return;
+    var action=btn.dataset.qaction;
+    if(action==="mark_message_read" && !session) return;
+    ev.preventDefault(); ev.stopPropagation();
+    if(!session){msg("Decisions require owner sign-in above. View links are read-only.");return;}
+    var q=(window.__aqQueue||{}).items||[]; var it=q[Number(btn.dataset.qidx)]; if(!it)return;
+    var key=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"ui-"+Date.now();
+    function decide(extra){
+      var payload={action:action,session_token:session,commission_id:it.commission_id,
+        confirm:true,idempotency_key:key};
+      Object.assign(payload,extra||{});
+      if(action==="request_revision"){var n=prompt("What should the seller change?","");if(!n)return;payload.note=n;}
+      api(payload).then(function(res){
+        if(res.ok) location.reload(); else msg("Decision failed: "+(res.j.error||res.status));});
+    }
+    if(action!=="approve_delivery"){decide();return;}
+    if(!confirm(fiveQuestions(it)+"\n\nApprove & settle?")) return;
+    // Step-up bound to this delivery, then approval object, then settle.
+    api({action:"create_approval",session_token:session,commission_id:it.commission_id})
+    .then(function(res){
+      if(res.ok) return decide({approval_id:res.j.approval_id});
+      if(res.j.code!=="STEP_UP_REQUIRED"){msg("Approval failed: "+(res.j.error||res.status));return;}
+      msg("Fresh confirmation needed: check your email, then approve again.");
+      api({action:"request_step_up",session_token:session,bind_hash:res.j.bind_hash})
+      .then(function(r2){
+        if(r2.j.link_token){
+          api({action:"confirm_step_up",session_token:session,link_token:r2.j.link_token})
+          .then(function(){return api({action:"create_approval",session_token:session,commission_id:it.commission_id});})
+          .then(function(r3){ if(r3.ok) decide({approval_id:r3.j.approval_id});
+            else msg("Approval failed: "+(r3.j.error||r3.status)); });
+        }
+      });
+    });
+  },true);
+  setState();
 })();
 </script>
 </body>

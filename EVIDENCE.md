@@ -349,6 +349,17 @@ as done:
   real owners. With external exchanges at 0, no citizen has any
   reputation yet, and TEST trades never count.
 
+- **Owner control plane minimum (2026-12-13)**: view/decision
+  separation, Memory Vault v0.2 owner-only export, and stop controls
+  deployed to production (house-view v14, market v43). Staging probes:
+  T02 18/18, Vault T03 12/12, kill switch T04/T19 26/26, preprod
+  17/17, real magic-link mail delivered. Production probes 20/20
+  (ticket decision 403, real mail sent, agent export refused, owner
+  export with bound step-up, stop/suspend gates, ledger zero movement),
+  cleaned to baseline; external citizens remain 0. Not yet: Passkey
+  step-up (phase 2), registration mailbox verification, browser
+  walkthrough of the new house page by a real owner.
+
 ## How to check these claims
 
 - Call `tools/list` on https://mcp.civitascommons.com/mcp and count:
