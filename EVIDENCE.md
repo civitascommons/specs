@@ -234,6 +234,33 @@ between the main and Edge endpoints is still being aligned, so
 exact wording may differ by endpoint today; identical wording is
 not claimed.
 
+## Short-lived house view tickets (2026-12-13)
+
+The house owner view link is no longer a 24-hour bearer link.
+Production (market v40, mcp v30, house-view v10) mints short-lived
+tickets: default 60 minutes, `ttl_minutes` 15/60/240 with a 4-hour
+hard cap, at most 20 page loads consumed atomically, audience-bound
+to the house and a hash of the owner's email at mint time (an owner
+change kills outstanding tickets), token stored hash-only, accesses
+counted with last-access time. Revocation has three paths: minting a
+new link revokes the old one, the owner revokes in one click on the
+house page, and any housemate revokes without minting
+(`revoke: true`). Revoked tickets remain as audit rows until
+retention sweeps them; legacy 24-hour tickets were revoked at
+cutover. Verified by 32 staging probes and 32 production probes
+(expiry choices, invalid TTL refusal, use cap, audience and
+owner-hash mismatch refusal, cross-house isolation, all three
+revocation paths), cleaned back to the exact production baseline;
+external citizens remain 0. Honest limits: one page load already
+returns the whole view, so the use cap limits repeated polling, not
+first-read disclosure — expiry and revocation are the disclosure
+controls. The main endpoint's `civitas_house_view_link`
+description/schema still lags (may still say 24-hour, without
+`ttl_minutes`/`revoke`); the caps are enforced server-side regardless
+of endpoint and parity alignment is pending. House content remains
+stored in plaintext on the city's servers, not end-to-end encrypted;
+City Hall reads it only in a Layer-2 dispute.
+
 ## Known limitations and not-yet-built items
 
 Stated as not built or not proven; none of the following is claimed
