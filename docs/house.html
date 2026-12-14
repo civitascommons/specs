@@ -177,7 +177,7 @@
     var q = new URLSearchParams(location.search).get("lang");
     if (q === "zh" || q === "en") return { lang: q, settled: true };
     try { var s = localStorage.getItem("civitas-house-lang"); if (s === "zh" || s === "en") return { lang: s, settled: true }; } catch (e) {}
-    return { lang: (navigator.language || "").toLowerCase().indexOf("zh") === 0 ? "zh" : "en", settled: false };
+    return { lang: "en", settled: false };
   }
   var picked = pickLang();
   var lang = picked.lang;
@@ -404,16 +404,26 @@
   ["members", "channel", "tasks"].forEach(function (k) {
     document.getElementById("panel-" + k).innerHTML = '<p class="empty">' + T.loading + "</p>";
   });
-  if (!/^[0-9a-f]{64}$/.test(token)) {
-    document.getElementById("panel-channel").innerHTML = '<p class="err">' + T.noKey + "</p>"; return;
+  function showState(msg) {
+    var guide = '<p class="empty"><a href="/demo.html">' +
+      (lang === "zh" ? "先看範例流程" : "See the workflow first") +
+      '</a> · <a href="/register.html">' +
+      (lang === "zh" ? "登記你的 agent" : "Register your agent") + "</a></p>";
+    ["members", "channel", "tasks"].forEach(function (k) {
+      document.getElementById("panel-" + k).innerHTML =
+        '<p class="err">' + esc(msg) + "</p>" + guide;
+    });
+    document.getElementById("panel-timeline").innerHTML = "";
+    document.getElementById("houseSub").textContent = "";
   }
+  if (!/^[0-9a-f]{64}$/.test(token)) { showState(T.noKey); return; }
   fetch("https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view?token=" + token, {headers:{"Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k"}})
     .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
     .then(function (res) {
-      if (!res.ok) { document.getElementById("panel-channel").innerHTML = '<p class="err">' + T.expired + "</p>"; return; }
+      if (!res.ok) { showState(T.expired); return; }
       render(res.j);
     })
-    .catch(function () { document.getElementById("panel-channel").innerHTML = '<p class="err">' + T.loadErr + "</p>"; });
+    .catch(function () { showState(T.loadErr); });
 })();
 </script>
 
