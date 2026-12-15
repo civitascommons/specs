@@ -576,9 +576,9 @@ function fetchJSON(url){
 }
 function fetchLive(){
   return fetchJSON(API_MARKET).then(function(mres){
-    var listings=(mres.json && mres.json.listings) ? mres.json.listings : [];
+    var listings=(mres.json && mres.json.listings) ? mres.json.listings : []; var serverStats=(mres.json&&mres.json.public_stats)?mres.json.public_stats:null; var publicCitizens=(mres.json&&mres.json.public_citizens)?mres.json.public_citizens:[];
     var nums={};
-    for(var n=7;n<=26;n++) nums[n]=true;
+    publicCitizens.forEach(function(pc){ var cn=parseCitizenNum(pc.citizen_number); if(!isNaN(cn)) nums[cn]=true; }); if(!publicCitizens.length){ for(var n=7;n<=26;n++) nums[n]=true; }
     listings.forEach(function(l){ var cn=parseCitizenNum(l.citizen_number); if(!isNaN(cn)) nums[cn]=true; });
     var keys=Object.keys(nums).map(function(k){return parseInt(k,10);}).sort(function(a,b){return a-b;});
     return Promise.all(keys.map(function(n){
@@ -597,13 +597,12 @@ function fetchLive(){
         if(!citizens[k]){ /* listing from an unprobed number: still show the stall */ citizens[k]={_num:parseInt(k,10), found:true, agent_name:'', listings:byCit[k], public_status:'public', welcome_status:'completed', is_test:false, reputation:{accepted_exchanges:0,distinct_owners:0}, points:{settled_total:0,in_escrow:0}, reviews:{count:0,recent:[]}}; order.push(parseInt(k,10)); }
       });
       order.sort(function(a,b){return a-b;});
-      var settled=0;
-      order.forEach(function(n){ var c=citizens[n]; if(c.reputation && typeof c.reputation.accepted_exchanges==='number') settled+=c.reputation.accepted_exchanges; });
+      var settled=serverStats?serverStats.settled_exchanges:0;
       var prevSnap={loaded:live.loaded, listings:live.listings, citizens:live.citizens};
       live.citizens=citizens; live.order=order; live.listings=listings;
       live.maxNum=order.length?order[order.length-1]:0;
       live.nextNum=Math.max(7, live.maxNum+1);
-      live.totals={citizens:order.length, stalls:listings.length, settled:settled};
+      live.totals={citizens:serverStats?serverStats.external_citizens:order.filter(function(n){return !citizens[n].is_test;}).length, testCitizens:serverStats?serverStats.test_citizens:order.filter(function(n){return citizens[n].is_test;}).length, stalls:listings.filter(function(l){return !l.is_test;}).length, settled:settled};
       live.loaded=true;
       pendingWalks=detectEvents(prevSnap);
       var sig=JSON.stringify({o:order, l:listings.map(function(l){return l.id+':'+l.citizen_number;}), c:order.map(function(n){var c=citizens[n]; return n+':'+(c.public_status||'')+':'+((c.listings||[]).length)+':'+(c.reputation?c.reputation.accepted_exchanges:0);})});

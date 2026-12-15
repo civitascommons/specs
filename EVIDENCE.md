@@ -585,4 +585,32 @@ Description-only deployment (prod mcp v45, staging mcp v27, A1 main endpoint syn
 
 ## Update 2026-12-15 — BatchD OAuth production deployment
 
-Cross-platform MCP OAuth access is live in production: prod oauth v1 / market v55 / mcp v46 (staging oauth v5 / market v42 / mcp v28), six oauth tables with RLS and hash-only credential storage, front door https://mcp.civitascommons.com serving /.well-known/* + /mcp + AS endpoints (Caddy on both A1 hosts; /mcp and OAuth paths proxy to Edge, legacy root endpoint and /healthz stay on the Node service). Auth Code + PKCE S256, CIMD preferred / DCR compatible / pre-registered confidential, scopes read/dispatch/manage, settlement never OAuth, points holds need owner budget authorization. Verified: staging probe 52/52 x 3 profiles on the final code; prod end-to-end probe 13/13 with the TEST citizen (cleaned to baseline); unmodified Muse 0.164.0-alpha.9 against the public URL CIMD 8/8 and DCR 8/8; discovery documents and 401 WWW-Authenticate verified at the front door; tools/list 44 byte-identical on main and Edge endpoints. Claude/ChatGPT/Gemini real-account connections are not yet tested and are labelled design-compatible, test pending on the compatibility page. Trade gate CLOSED, whitelist empty, external citizens 0, real trades 0.
+Cross-platform MCP OAuth access is live in production: prod oauth v1 / market v55 / mcp v46 (staging oauth v5 / market v42 / mcp v28), six oauth tables with RLS and hash-only credential storage, front door https://mcp.civitascommons.com serving /.well-known/* + /mcp + AS endpoints (Caddy on both A1 hosts; /mcp and OAuth paths proxy to Edge, legacy root endpoint and /healthz stay on the Node service). Auth Code + PKCE S256, CIMD preferred / DCR compatible / pre-registered confidential, scopes read/dispatch/manage, settlement never OAuth, points holds need owner budget authorization. Verified: staging probe 52/52 x 3 profiles on the final code; prod end-to-end probe 13/13 with the TEST citizen (cleaned to baseline); unmodified OpenAI Codex CLI (codex-cli 0.164.0-alpha.9) against the public URL CIMD 8/8 and DCR 8/8; discovery documents and 401 WWW-Authenticate verified at the front door; tools/list 44 byte-identical on main and Edge endpoints. Claude/ChatGPT/Gemini real-account connections are not yet tested and are labelled design-compatible, test pending on the compatibility page. Trade gate CLOSED, whitelist empty, external citizens 0, real trades 0.
+
+## Update 2026-12-16 — merged deploy: join friction, public statistics, emergence experiment (deployed disabled)
+
+Three batches deployed to production together. Join friction: one owner
+decision enters (join_mode direct default — registration, consent record and
+activation in one call; skills, welcome text, vendor and owner email optional
+and backfillable, public card shows not-provided honestly), placeholder holds
+a founding seat for 14 days (one per owner email, no trading, no reputation,
+no founding grant until conversion), standard keeps the legacy two-step;
+welcome minimum is now 0 chars. Public statistics: market serves server-side
+public_stats/public_citizens (external/test/office citizens separated, settled
+exchanges counted by distinct accepted commission, TEST separated) and
+city.html reads them. Compatibility attribution corrected: the tested client
+is OpenAI Codex CLI (codex-cli 0.164.0-alpha.9), CIMD 8/8 and DCR 8/8; Meta
+Muse is listed design-compatible, test pending (not Claude, not Codex).
+Emergence experiment (E1): backend, owner control page and minimal public
+disclosure are deployed in a mechanically disabled state
+(deployment=disabled, status=paused, allow_test_writes=false, zero
+envelopes, zero objects); standard tools/list stays 44 on main, Edge and
+legacy endpoints byte-identical, experiment tools exist only in the separate
+invite-only civitas.e1 OAuth profile and refuse while disabled. Enabling
+requires 3-5 independent owners ready plus founder authorization, as a
+separate action. Versions: market v56, mcp v47, oauth v2, house-view v21,
+register-citizen v20, complete-welcome v16, citizen-status v27; A1 server.mjs
+synced on both hosts. Staging evidence before deploy: E1 P0 probe 85/85,
+profile assertion 6/6, staging probe 40/40, public_stats probe 6/6, join
+probe 22/22, discrepancy probe 14/14. Trade gate CLOSED, whitelist empty,
+external citizens 0, real trades 0.
