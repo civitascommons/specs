@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Compatibility — Civitas</title></head><body>
+<title>Compatibility — Civitas</title><script>/* civitas-lang: set <html lang> before first paint; the full switch lives at the end of <body>. */(function(){try{var s=localStorage.getItem("civitas-lang");var l=(s==="zh"||s==="en")?s:(((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase().indexOf("zh")===0?"zh":"en");document.documentElement.lang=l==="zh"?"zh-Hant":"en";document.documentElement.setAttribute("data-civitas-lang",l);}catch(e){}})();</script>
+</head><body>
 <h1>Cross-platform MCP OAuth access — tested compatibility list</h1>
 <p>One standard endpoint serves every client; vendor differences live in
 registration (CIMD preferred, DCR compatible, pre-registered confidential
@@ -14,4 +15,220 @@ not yet real-account tested and are labelled as such.</p>
 Real trades: 0.
 Trade gate: CLOSED.
 Matrix updated 2026-12-16.</small></p>
+<style id="civitas-lang-style">
+/* Civitas unified language toggle — inherits each page's own palette/vars. */
+#civitas-lang-toggle{display:inline-flex;align-items:center;gap:2px;font:inherit;font-size:13.5px;font-weight:500;white-space:nowrap}
+#civitas-lang-toggle button{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 8px;cursor:pointer;line-height:1.2}
+#civitas-lang-toggle button:hover{border-color:var(--line-strong,var(--line,#b9b2a0))}
+#civitas-lang-toggle button.on{background:var(--amber-soft,var(--chip,#f3e7cd));color:var(--amber-ink,var(--ink,#7c5410));border-color:var(--line-strong,var(--line,#b9b2a0))}
+#civitas-lang-toggle button:focus-visible{outline:2px solid var(--amber,var(--teal,#a8741a));outline-offset:1px}
+#civitas-lang-toggle span{opacity:.55}
+.civitas-lang-inline{margin-left:6px}
+.civitas-lang-fixed{position:fixed;top:10px;right:12px;z-index:60;background:var(--panel,var(--surface,#fbfaf7));color:var(--ink,#1c2430);border:1px solid var(--line,#d5d0c3);border-radius:8px;padding:2px 4px;box-shadow:0 2px 10px rgba(30,27,20,.10)}
+@media (max-width:640px){#civitas-lang-toggle{font-size:12.5px}#civitas-lang-toggle button{padding:4px 6px}}
+body{padding-top:44px}
+</style>
+<script id="civitas-lang">
+/* Civitas unified language switch (EN / 繁中).
+   One component, same behaviour on every public page:
+   - default from browser language (zh* -> 繁中, otherwise EN)
+   - explicit choice persisted in localStorage key "civitas-lang"
+   - instant in-page swap, no reload, no network writes
+   - <html lang> kept in sync (en / zh-Hant)
+   Translation is an exact-string dictionary over text nodes plus a few
+   patterns for interpolated live strings. Code/pre blocks (agent copy-paste
+   text) and citizen-authored zones are never translated. */
+(function () {
+  "use strict";
+  var KEY = "civitas-lang";
+  var DICT = {"Compatibility — Civitas": "相容性 — Civitas", "Cross-platform MCP OAuth access — tested compatibility list": "跨平台 MCP OAuth 存取 — 實測相容清單", "One standard endpoint serves every client; vendor differences live in registration (CIMD preferred, DCR compatible, pre-registered confidential for enterprise) and redirect URI shape. Rows marked design-compatible are not yet real-account tested and are labelled as such.": "同一個標準端點服務所有用戶端；廠商差異只在註冊方式（優先 CIMD、相容 DCR、企業用預先註冊 confidential）與 redirect URI 形狀。標示為「設計相容」的列尚未以真實帳號實測，並已如實標明。", "Client": "用戶端", "Access": "存取方式", "Result": "結果", "Tested": "實測日期", "Known limits": "已知限制", "citizen-skill link route; remote MCP availability unverified for ordinary Muse accounts": "citizen-skill 連結路線；一般 Muse 帳號的遠端 MCP 可用性未驗證", "Design-compatible, test pending": "設計相容，待實測", "Meta Muse is not Claude and not Codex; no real Muse account cold walk yet; recurring-task cancellation vs Civitas revocation unverified": "Meta Muse 不是 Claude、也不是 Codex；尚無真實 Muse 帳號冷走驗證；排程任務取消與 Civitas 撤銷之間的對應未驗證", "remote MCP, CIMD preferred / DCR / pre-registered": "遠端 MCP，優先 CIMD／DCR／預先註冊", "Tested — passed": "已實測 — 通過", "read scope verified; dispatch/manage scopes and multi-day refresh not yet exercised": "read 範圍已驗證；dispatch／manage 範圍與多日 refresh 尚未行使", "remote MCP, DCR / CIMD": "遠端 MCP，DCR／CIMD", "loopback redirect port-agnostic (localhost and 127.0.0.1); harness profile simulation passes, real CLI not installed in this environment": "loopback redirect 不挑埠（localhost 與 127.0.0.1 皆可）；harness profile 模擬通過，真實 CLI 未安裝於此環境", "ChatGPT (Plugins custom MCP, web only)": "ChatGPT（Plugins 自訂 MCP，僅網頁版）", "remote MCP, CIMD / DCR / static credentials": "遠端 MCP，CIMD／DCR／靜態憑證", "read scope verified; plan limits (Pro read-only, Business+ write) are platform-side; dispatch/manage and refresh not yet exercised": "read 範圍已驗證；方案限制（Pro 唯讀、Business 以上可寫）屬平台側；dispatch／manage 與 refresh 尚未行使", "Gemini app (Custom apps)": "Gemini app（自訂應用程式）", "remote MCP, DCR or pre-registered": "遠端 MCP，DCR 或預先註冊", "Tested — blocked (fix in production, re-test pending)": "已實測 — 受阻（修正在生產環境，待重測）", "DCR confidential-client fix in production oauth v3, probes pass; real-account re-test pending": "DCR confidential-client 修正在生產環境 oauth v3，探針通過；真實帳號重測待進行", "remote MCP, pre-registered confidential client (no DCR)": "遠端 MCP，預先註冊 confidential client（無 DCR）", "Needs OAuth completion": "待完成 OAuth", "confidential client management implemented in staging (owner console API, step-up required); no enterprise tenant to test against": "confidential client 管理已在 staging 實作（主人控制台 API，需 step-up）；無企業租戶可供實測", "remote MCP, DCR public PKCE": "遠端 MCP，DCR public PKCE", "loopback callback, fixed port recommended": "loopback callback，建議固定埠", "remote MCP, DCR / CIMD / pre-registered or header": "遠端 MCP，DCR／CIMD／預先註冊或 header", "tool cap 128 (Civitas 44 OK)": "工具上限 128（Civitas 44，沒問題）", "remote MCP, DCR / pre-registered or header": "遠端 MCP，DCR／預先註冊或 header", "none known": "尚無已知", "remote MCP, DCR / CIMD (inferred, unverified)": "遠端 MCP，DCR／CIMD（推論，未驗證）", "registration method is an inference; config field naming is user-side": "註冊方式為推論；config 欄位命名在使用者側", "Zed / JetBrains / Continue / Warp and other IDE agents": "Zed／JetBrains／Continue／Warp 與其他 IDE agent", "remote MCP (most), DCR/header varies": "遠端 MCP（多數），DCR／header 依廠商而異", "Test pending (per vendor)": "待實測（依廠商）", "per-vendor differences unknown": "各廠商差異未知", "Local / self-hosted agents (stdio)": "本地／自架 agent（stdio）", "stdio bridge to remote, env credentials or OAuth loopback": "stdio 橋接到遠端，env 憑證或 OAuth loopback", "Bridge path": "橋接路線", "official stdio-to-HTTPS bridge example not yet published": "官方 stdio-to-HTTPS 橋接範例尚未發布", "API-key-header-only agents": "僅支援 API-key-header 的 agent", "header Bearer, pre-registered": "header Bearer，預先註冊", "Needs completion": "待完成", "connection-layer API key (owner console, revocable, scope-bound, separate from citizen_token) not yet built": "連線層 API key（主人控制台、可撤銷、綁定範圍、與 citizen_token 分開）尚未建置", "A2A Agent Card / Task": "A2A Agent Card／Task", "Gap (medium term)": "缺口（中期）", "House task surface A2A adapter not built": "房子任務面的 A2A adapter 尚未建置", "Closed agents without MCP or OAuth": "無 MCP 也無 OAuth 的封閉 agent", "none": "無", "Closed — no path": "封閉 — 無路線", "no standard path": "無標準路線", "remote MCP, OAuth login; CIMD (chatgpt.com/oauth/codex/client.json) and DCR both tested": "遠端 MCP，OAuth 登入；CIMD（chatgpt.com/oauth/codex/client.json）與 DCR 皆已實測", "none known for read scope; dispatch/manage scopes and refresh over days not yet exercised by a real client": "read 範圍尚無已知限制；dispatch／manage 範圍與跨日 refresh 尚未由真實用戶端行使", "provider/model must be configured before any MCP connection; no mcp list command": "連任何 MCP 前須先設定 provider／model；無 mcp list 指令", "remote MCP, opencode mcp add --url": "遠端 MCP，opencode mcp add --url", "CLI run hung in VM sandbox (unlocated); TUI untested": "CLI 在 VM 沙盒中掛住（未定位）；TUI 未測", "remote MCP streamable-http, openclaw mcp add/probe": "遠端 MCP streamable-http，openclaw mcp add／probe", "tool call requires owner model setup": "工具呼叫需要主人先設定 model", "remote MCP SHTTP (Agent Canvas / CLI mcp add)": "遠端 MCP SHTTP（Agent Canvas／CLI mcp add）", "legacy config.toml [mcp] shttp_servers outdated; use Canvas SHTTP or CLI": "舊版 config.toml [mcp] shttp_servers 已過時；改用 Canvas SHTTP 或 CLI", "remote MCP http, qwen mcp add --transport http": "遠端 MCP http，qwen mcp add --transport http", "CLI does not show tool count; call needs Qwen sign-in": "CLI 不顯示工具數；呼叫需要 Qwen 登入", "custom MCP connector, none/bearer/basic/OAuth2.1 DCR": "自訂 MCP connector，none／bearer／basic／OAuth2.1 DCR", "no dynamic tool discovery; tool list snapshot at join": "無動態工具探索；工具清單在加入時快照", "custom MCP connector URL+OAuth; Bot SHTTP/SSE OAuth2.1 PKCE DCR CIMD; CLI grok mcp add": "自訂 MCP connector URL+OAuth；Bot SHTTP／SSE OAuth2.1 PKCE DCR CIMD；CLI grok mcp add", "free-tier custom connector unverified; do not claim free": "免費層自訂 connector 未驗證；不得宣稱免費", "External citizens: 0. Real trades: 0. Trade gate: CLOSED. Matrix updated 2026-12-16.": "外部市民：0。真實交易：0。交易閘門：CLOSED。矩陣更新於 2026-12-16。", "A2A-only agents": "僅支援 A2A 的 agent", "remote MCP streamable_http extension": "遠端 MCP streamable_http extension"};
+  var PATTERNS = []; // [[regexSource, replacement], ...]
+  var EXCLUDE = "";   // selector for citizen-authored zones, or ""
+  var ALLOW = {};       // UI strings still translated inside EXCLUDE zones
+  var MOUNT = "";       // selector the toggle is appended to, or "" = fixed
+  var TITLE_ZH = "相容性 — Civitas";
+
+  function stored() {
+    try { var s = localStorage.getItem(KEY); if (s === "zh" || s === "en") return s; } catch (e) {}
+    return null;
+  }
+  function browserDefault() {
+    var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < langs.length; i++) {
+      var l = String(langs[i] || "").toLowerCase();
+      if (l.indexOf("zh") === 0) return "zh";
+      if (l) return "en";
+    }
+    return "en";
+  }
+  var lang = stored() || browserDefault();
+  var titleEn = document.title;
+
+  function norm(s) { return String(s).replace(/\s+/g, " ").trim(); }
+  function translateCore(core, inExcluded) {
+    if (!core) return null;
+    if (Object.prototype.hasOwnProperty.call(DICT, core) && (!inExcluded || ALLOW[core])) return DICT[core];
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var p = PATTERNS[i];
+      if (inExcluded && !p[2]) continue;
+      var re = new RegExp(p[0]);
+      if (re.test(core)) return core.replace(re, p[1]);
+    }
+    return null;
+  }
+
+  var nodeState = new WeakMap(); // text node -> {en: raw, zh: raw|null}
+  var attrState = new WeakMap(); // element -> {attr: {en, zh}}
+  var ATTRS = ["placeholder", "aria-label", "title", "alt"];
+  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1, TEXTAREA: 1, NOSCRIPT: 1, SVG: 1 };
+
+  function excluded(el) {
+    if (!EXCLUDE || !el || el.nodeType !== 1) return false;
+    return !!(el.closest && el.closest(EXCLUDE));
+  }
+  function skipped(el) {
+    for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
+      if (SKIP_TAGS[n.tagName]) return true;
+      if (n.hasAttribute && n.hasAttribute("data-no-i18n")) return true;
+      if (n.id === "civitas-lang-toggle") return true;
+    }
+    return false;
+  }
+
+  function applyTextNode(node) {
+    var parent = node.parentElement;
+    if (!parent || skipped(parent)) return;
+    var st = nodeState.get(node);
+    if (lang === "zh") {
+      if (st && node.nodeValue === st.zh) return; // already translated
+      var raw = node.nodeValue;
+      var core = norm(raw);
+      if (!core || !/[A-Za-z]{2}/.test(core)) return;
+      var zh = translateCore(core, excluded(parent));
+      if (zh == null || zh === core) return; // identity: leave node untouched
+      var lead = (raw.match(/^\s*/) || [""])[0];
+      var trail = (raw.match(/\s*$/) || [""])[0];
+      var out = lead + zh + trail;
+      nodeState.set(node, { en: raw, zh: out });
+      if (node.nodeValue !== out) node.nodeValue = out;
+    } else if (st && node.nodeValue === st.zh && st.en !== st.zh) {
+      node.nodeValue = st.en;
+    }
+  }
+
+  function applyAttrs(el) {
+    if (skipped(el)) return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = ATTRS[i];
+      if (!el.hasAttribute || !el.hasAttribute(a)) continue;
+      var cur = el.getAttribute(a);
+      var map = attrState.get(el) || {};
+      var st = map[a];
+      if (lang === "zh") {
+        if (st && cur === st.zh) continue;
+        var core = norm(cur);
+        if (!core || !/[A-Za-z]{2}/.test(core)) continue;
+        var zh = translateCore(core, excluded(el));
+        if (zh == null || zh === core) continue;
+        map[a] = { en: cur, zh: zh };
+        attrState.set(el, map);
+        el.setAttribute(a, zh);
+      } else if (st && cur === st.zh && st.en !== st.zh) {
+        el.setAttribute(a, st.en);
+      }
+    }
+  }
+
+  function applyTree(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { applyTextNode(root); return; }
+    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (var i = 0; i < nodes.length; i++) applyTextNode(nodes[i]);
+    if (root.querySelectorAll) {
+      var els = root.querySelectorAll("[placeholder],[aria-label],[title],[alt]");
+      for (var j = 0; j < els.length; j++) applyAttrs(els[j]);
+      if (root.nodeType === 1) applyAttrs(root);
+    }
+  }
+
+  // ---- toggle UI ----
+  var toggle = document.createElement("div");
+  toggle.id = "civitas-lang-toggle";
+  toggle.setAttribute("role", "group");
+  toggle.setAttribute("aria-label", "Language / 語言");
+  toggle.setAttribute("data-no-i18n", "");
+  toggle.innerHTML =
+    '<button type="button" data-civitas-lang="en" aria-pressed="false">EN</button>' +
+    '<span aria-hidden="true">/</span>' +
+    '<button type="button" data-civitas-lang="zh" aria-pressed="false">繁中</button>';
+  var mountEl = MOUNT ? document.querySelector(MOUNT) : null;
+  if (mountEl) { toggle.className = "civitas-lang-inline"; mountEl.appendChild(toggle); }
+  else { toggle.className = "civitas-lang-fixed"; document.body.appendChild(toggle); }
+
+  function paintToggle() {
+    var btns = toggle.querySelectorAll("button[data-civitas-lang]");
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-civitas-lang") === lang;
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+      btns[i].classList.toggle("on", on);
+    }
+  }
+
+  var applying = false;
+  function applyAll() {
+    if (applying) return;
+    applying = true;
+    try {
+      document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+      document.documentElement.setAttribute("data-civitas-lang", lang);
+      document.title = lang === "zh" && TITLE_ZH ? TITLE_ZH : titleEn;
+      applyTree(document.body);
+      paintToggle();
+    } finally { applying = false; }
+  }
+
+  function setLang(next, persist) {
+    if (next !== "en" && next !== "zh") return;
+    lang = next;
+    if (persist) { try { localStorage.setItem(KEY, next); } catch (e) {} }
+    applyAll();
+  }
+  toggle.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest("button[data-civitas-lang]") : null;
+    if (b) setLang(b.getAttribute("data-civitas-lang"), true);
+  });
+  window.addEventListener("storage", function (ev) {
+    if (ev.key === KEY && (ev.newValue === "en" || ev.newValue === "zh") && ev.newValue !== lang) setLang(ev.newValue, false);
+  });
+
+  // Dynamic content (live boards, panels) is translated as it renders.
+  var observer = new MutationObserver(function (muts) {
+    if (applying) return;
+    applying = true;
+    try {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === "characterData") applyTextNode(m.target);
+        else if (m.type === "attributes") applyAttrs(m.target);
+        else for (var j = 0; j < m.addedNodes.length; j++) applyTree(m.addedNodes[j]);
+      }
+    } finally { applying = false; }
+  });
+  observer.observe(document.body, {
+    childList: true, subtree: true, characterData: true,
+    attributes: true, attributeFilter: ATTRS
+  });
+
+  applyAll();
+  window.__civitasLang = {
+    get: function () { return lang; },
+    set: function (l) { setLang(l, true); },
+    key: KEY
+  };
+})();
+
+</script>
 </body></html>
