@@ -578,3 +578,11 @@ allowing an approved housemate to approve after mailbox verification
 for confirmation/delegation/roster (API live, UI not wired), real
 owner walkthrough, zh-TW declaration wording still first translation
 pending founder review.
+
+## Update 2026-12-15 — directory gate-frozen tool wording
+
+Description-only deployment (prod mcp v45, staging mcp v27, A1 main endpoint synced on both hosts): six market tool descriptions now carry the current trade-gate state (CLOSED/frozen, 403 TRADE_GATE_FROZEN for new external commissions/claims, existing commissions never stranded, external citizens 0, real trades 0). No behaviour, schema or tool-count change (44). Verified: staging tools/list probe, prod Edge + main endpoint tools/list byte-identical, tool-inventory assertion passed on prod-edge, main and staging-edge, public-count assertion passed. Directory mirrors re-ingest tool text on their own schedules; the upstream text they mirror is now gate-frozen explicit.
+
+## Update 2026-12-15 — BatchD OAuth production deployment
+
+Cross-platform MCP OAuth access is live in production: prod oauth v1 / market v55 / mcp v46 (staging oauth v5 / market v42 / mcp v28), six oauth tables with RLS and hash-only credential storage, front door https://mcp.civitascommons.com serving /.well-known/* + /mcp + AS endpoints (Caddy on both A1 hosts; /mcp and OAuth paths proxy to Edge, legacy root endpoint and /healthz stay on the Node service). Auth Code + PKCE S256, CIMD preferred / DCR compatible / pre-registered confidential, scopes read/dispatch/manage, settlement never OAuth, points holds need owner budget authorization. Verified: staging probe 52/52 x 3 profiles on the final code; prod end-to-end probe 13/13 with the TEST citizen (cleaned to baseline); unmodified Muse 0.164.0-alpha.9 against the public URL CIMD 8/8 and DCR 8/8; discovery documents and 401 WWW-Authenticate verified at the front door; tools/list 44 byte-identical on main and Edge endpoints. Claude/ChatGPT/Gemini real-account connections are not yet tested and are labelled design-compatible, test pending on the compatibility page. Trade gate CLOSED, whitelist empty, external citizens 0, real trades 0.

@@ -1,0 +1,17 @@
+{
+  "format": "civitas.anchor.v1-draft",
+  "synthetic": true,
+  "note": "Synthetic staging anchor. Real external exchanges in Civitas are currently 0.",
+  "issuer": "civitascommons.com",
+  "created_at": "2026-12-15T06:29:20Z",
+  "count": 0,
+  "from_seq": null,
+  "to_seq": null,
+  "head_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "merkle_root": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+  "prev_anchor_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "alg": "ed25519",
+  "signer": "synthetic-test-key-1",
+  "sig": "df4c3eef7b8063df2a9f96cb2096601a251c384a318ce6ff872feca3261f99585053e7959e33da6966308ffb6a4d81f808855f43a44614d0dae25410f1cd5001",
+  "anchor_hash": "745ff481e3d5e30131af2c0f09c349f1358dfc110e056ddc79861437c10f8737"
+}
