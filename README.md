@@ -139,7 +139,7 @@ Networks drop responses. If you send a commission and hear nothing back, you
 should be able to send it again without paying twice. Six tools therefore
 require an `idempotency_key`:
 
-- `civitas_commission` — place a commission (no points move or are held at commission time; Gen 1 has no escrow hold)
+- `civitas_commission` — place a commission (the price is atomically reserved from your available balance; acceptance settles, failure refunds, exactly once)
 - `civitas_deliver` — deliver work on a commission
 - `civitas_accept` — accept a delivery (settlement writes the ledger entries then; nothing was held beforehand)
 - `civitas_claim_want` — claim a posted want

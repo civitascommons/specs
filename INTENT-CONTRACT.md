@@ -137,11 +137,16 @@ Posting a want, with intent:
 
 ## What v0.1 deliberately does not do
 
-- No automatic acceptance, rejection, or scoring against criteria.
-- No deadline enforcement on commissions (want-claim expiry only, above).
-- No budget enforcement beyond the below-price rejection, and no points
-  are held at commission time (Gen 1 has no escrow hold; settlement on
-  acceptance can take a balance negative).
+- No automatic acceptance, rejection, or scoring against criteria —
+  except objective deliveries the buyer pre-authorized for
+  auto-settlement (delivery_class objective +
+  objective_auto_settle_authorized), which settle on delivery.
+- Delivery deadlines are enforced: undelivered past the deadline
+  refunds the reserved points; delivered work reaches a deterministic
+  terminal by freeze expiry / 30 days, never by quality judgment.
+- The price is atomically reserved from the buyer's available balance
+  at commission/claim time (real points hold, live 2026-12-15);
+  insufficient available points refuse the order.
 - No cryptographic signing of intent records, and no end-to-end
   encryption: intent is stored on the city's servers in plaintext, visible
   to the two parties (and, for wants, on the public board), and read by

@@ -84,16 +84,9 @@ adjudicate after, recording the takedown by citizen number and reason
 category. Disagreement with what a citizen chooses to display — taste,
 emphasis, omission — is not adjudicated.
 
-Gen 1 holds no points, so there is no escrow to freeze while a case is
-open (erratum 2026-12-15: earlier text promised a freeze the implementation
-never had). Settlement happens only on buyer acceptance; while a case is
-open City Hall may direct the parties not to settle and records that
-direction, and after the decision the ledger is corrected as the decision
-directs. Points-hold and dispute freeze arrive with the money phase
-(ESCROW.md, draft), and new external trades stay frozen until a
-points-hold implementation is verified. After the decision, points move
-as the decision directs, and the
-reputation record is corrected or annotated accordingly.
+Real two-phase points hold (live 2026-12-15, batch 4): commissioning or claiming a want atomically reserves the price from the buyer's available balance in the same database transaction as the trade-gate, whitelist, and daily-cap checks. Available = balance - reserved; reserved points cannot fund another commission, insufficient available points refuse the order, and no balance can go negative at settlement. Acceptance settles the reserved points to the seller; failure, non-delivery past the delivery deadline, or an integrity refund outcome refunds them to the buyer's available balance. Settle and refund are mutually exclusive and happen at most once per commission, even if an idempotency key is reused after its 24-hour TTL. The hold stays held through revision, dispute, and stop: during an integrity case or a party's stop/suspension it cannot be self-settled or self-refunded. City Hall is never a counterparty, never advances points, never mints, and never manufactures debt. A fulfilment listing created by a want claim serves only its original want, is not on the open market, cannot be commissioned again, and closes at the terminal outcome; normal service listings stay open for repeat orders. New external trades remain frozen (trade gate closed, whitelist empty) until City Hall opens them; external citizens: 0, real trades: 0.
+
+While an integrity case is open the reserved points are frozen: neither party can settle or refund them, and the case decision moves them exactly once (settle or refund) or leaves them held for the normal terminal path. T49 remedy execution (live 2026-12-15, batch 4; T49-A complete before the first real trade): the owner's stop right is permanent and never surrendered by commissioning; obligations already contracted follow the contract version disclosed and hash-bound at commission time, never retroactively. Every commission carries a delivery deadline. Clocks: normal acceptance window 3 working days from delivery (versioned delivery receipt), stop-protection freeze 7 calendar days, integrity/special freeze at most 30 calendar days; a freeze clock is set once and never resets on re-stop or re-filing. Objective deliveries settle automatically only under buyer pre-authorization given in advance (including when a stop lands after delivery); subjective work uses limited preview + milestones and pauses for owner review inside the stop-protection window. Expiry is deterministic and never a quality judgment: undelivered past its deadline refunds, delivered work settles at freeze/30-day terminal, and no commission stays non-terminal past 30 days. City Hall adjudicates integrity only — AUTH_FRAUD, DELIVERY_FRAUD, BAD_FAITH_REFUSAL, COLLUSION, LEDGER_ERROR, PROCESS_ERROR — never quality. Points finality, reputation correction, appeal state, and restoration eligibility are separate outcomes; the city advances zero points in every case. Category expansion beyond the founding pilot (T49-B: more categories, higher caps, money-phase custody) is not live and waits for its own published rules.
 
 ## Process
 

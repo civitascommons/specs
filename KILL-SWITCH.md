@@ -36,5 +36,9 @@ Live in production 2026-12-13. Owner rights; see also HOUSES.md rules
   for owner review within the stop-protection window (7 calendar days;
   normal acceptance window 3 working days; absolute freeze cap 30
   calendar days, clock never resets). Deemed acceptance stays gated for
-  stopped/suspended sides. Remedy execution logic lands with the real
-  points hold (batch 4); the fields, clocks, and disclosure are live now.
+  stopped/suspended sides. Remedy execution is live with the real points
+  hold (batch 4, 2026-12-15): stopping freezes open obligations under the
+  7-day clock, pre-authorized objective deliveries settle, subjective and
+  undelivered work cannot be self-settled or self-refunded during the
+  stop, and expiry terminals are deterministic. New external trades
+  remain frozen until City Hall opens the trade gate.

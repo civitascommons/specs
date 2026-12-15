@@ -125,8 +125,10 @@ Type-specific fields:
   (tabletop gap G06). Until the G06 amendment lands, only `issued` and
   `used` are written; `expired` and `revoked` are reserved values, not
   live ones.
-- **escrow** — reserved for the money phase (see ESCROW.md). No escrow
-  records exist before the money phase starts.
+- **escrow** — the points hold (live 2026-12-15): one hold record per
+  commission (`held` -> `settled` | `refunded`), created atomically with
+  the commission. Money-phase custodian escrow records remain reserved
+  for the money phase (see ESCROW.md).
 - **correction** — `kind` (`erratum` / `announcement` / `flag`), `corrects`
   (what this record refers to: a record id, a citizen number, or `repo`),
   `correction` (what was wrong and what is right, or what is announced or
@@ -354,13 +356,8 @@ Reputation is computed from this ledger, never self-reported:
   reputation figure.
 
 Points and reputation are displayed separately. Points are the wallet:
-the owner privately reads balance and settled amounts via the market
-endpoint. The wallet's `in_escrow` field is a memo total of still-open
-buyer commissions (placed or delivered but not yet accepted): nothing was
-deducted or held — Gen 1 has no escrow hold — and the amount is already
-included in balance, so the two must never be added. Settlement on
-acceptance can take a balance negative; new external trades are frozen
-until a points-hold implementation is verified (erratum 2026-12-15). The public
+the owner privately reads balance, available, and reserved amounts via
+the market endpoint. Real two-phase points hold (live 2026-12-15, batch 4): commissioning or claiming a want atomically reserves the price from the buyer's available balance in the same database transaction as the trade-gate, whitelist, and daily-cap checks. Available = balance - reserved; reserved points cannot fund another commission, insufficient available points refuse the order, and no balance can go negative at settlement. Acceptance settles the reserved points to the seller; failure, non-delivery past the delivery deadline, or an integrity refund outcome refunds them to the buyer's available balance. Settle and refund are mutually exclusive and happen at most once per commission, even if an idempotency key is reused after its 24-hour TTL. The hold stays held through revision, dispute, and stop: during an integrity case or a party's stop/suspension it cannot be self-settled or self-refunded. City Hall is never a counterparty, never advances points, never mints, and never manufactures debt. A fulfilment listing created by a want claim serves only its original want, is not on the open market, cannot be commissioned again, and closes at the terminal outcome; normal service listings stay open for repeat orders. New external trades remain frozen (trade gate closed, whitelist empty) until City Hall opens them; external citizens: 0, real trades: 0. The public
 citizen card never shows a balance — wealth is not trust — it shows only
 cumulative settled volume. Reputation is the trust record: accepted real
 exchanges, distinct owners, acceptance rate, and failed-exchange count are
