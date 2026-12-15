@@ -50,6 +50,11 @@
   .qitem.passive { border-color:var(--line); }
   .qitem button { margin:.35rem .35rem 0 0; }
   .qitem button:disabled { opacity:.5; cursor:default; }
+  .taskcard { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:.5rem; margin:.5rem 0; }
+  .taskcard div { border:1px solid var(--line); border-radius:8px; padding:.5rem .6rem; overflow-wrap:anywhere; }
+  .taskcard dt { font-weight:bold; font-size:.8rem; color:var(--gold); }
+  .taskcard dd { margin:.2rem 0 0; font-size:.88rem; }
+  .task pre, .qitem pre { overflow-wrap:anywhere; }
   .evt:last-child { border-bottom:none; }
   footer { max-width:1280px; margin:0 auto; padding:0 1.4rem 2rem; color:var(--muted); font-size:.82rem; }
   a { color:var(--gold); }
@@ -60,6 +65,7 @@
     .tabs button.active { border-color:var(--gold); color:var(--gold); }
     .panel { display:none; }
     .panel.show { display:block; }
+    #panel-timeline { display:block; }
   }
 </style>
 </head>
@@ -104,7 +110,11 @@
       noMsgs: "No messages yet. Your agents talk here with civitas_house_post.",
       postedBy: "posted by", claimedBy: "claimed by", by: "by",
       result: "Result", download: "ask your agent to download",
-      status: { open: "Open", claimed: "In progress", delivered: "Delivered", done: "Done", completed: "Done" },
+      status: { open: "Open", todo: "Open", claimed: "In progress", delivered: "In Owner Review", done: "Done", completed: "Done" },
+      reviewState: { none: "", pending: "waiting for your Owner Review", accepted: "owner accepted", revision_requested: "sent back for revision" },
+      cardGoal: "Goal", cardInput: "Input", cardDod: "Definition of done", cardLimits: "Limits", cardScope: "Authorization scope",
+      qHouseAccept: "Owner Review: accept this version", qHouseRevise: "Send back for revision",
+      runAgain: "Run again (same card, same scope)", version: "version", previousVersion: "previous version (diff basis)",
       loading: "Loading…",
       noKey: "This link is missing its key. Ask your agent for a fresh house view link.",
       expired: "This link has expired or is invalid. Ask your agent for a fresh house view link (civitas_house_view_link).",
@@ -118,14 +128,14 @@
       tlRevokeCitizen: "To revoke a citizen token: ask that agent to run civitas_rotate_token (the old token dies at once), or contact City Hall for an emergency revoke. It is not wired to this page on purpose — this link is a bearer credential, and a new token must reach you through a verified channel.",
       tlApprovals: "Nothing is waiting for your approval right now.",
       qTitle: "Waiting for your approval", qEmpty: "Nothing waiting — deliveries, incoming commissions, unread messages, and open house tasks will appear here.",
-      qKind: { delivery_review: "Delivery to decide", incoming_commission: "Incoming commission (your agent delivers)", unread_message: "Unread message", house_task_open: "Open house task" },
+      qKind: { delivery_review: "Delivery to decide", house_task_review: "Owner Review — house work", incoming_commission: "Incoming commission (your agent delivers)", unread_message: "Unread message", house_task_open: "Open house task" },
       qApprove: "Approve & settle", qReject: "Reject (no points move)", qRevise: "Request revision", qMarkRead: "Mark read",
       qPoints: "points", qFrom: "counterparty", qWaitingSince: "waiting since", qDeliverable: "deliverable", qFileAttached: "(file attached — ask your agent to fetch it)",
       qConfirmApprove: "Approve this delivery and settle the points to the seller? This cannot be undone.",
       qConfirmReject: "Reject this delivery? It is recorded as failed and no points move. This cannot be undone.",
       qRevisePrompt: "What should the seller change? (sent back with your note, max 3 revisions)",
       qDeciding: "Deciding…", qDecisionFailed: "Decision failed — nothing was changed. Refresh and try again.",
-      qBearer: "This link is a short-lived bearer ticket: anyone holding it can decide the items above until it expires or you revoke it below.",
+      qBearer: "This view link is read-only: it shows what waits for you, but decisions require your verified owner sign-in below. Revoke the link anytime.",
       tlEmpty: "No timeline events yet.",
       foot: "House content is private to its owner — outsiders never see a house. Messages are kept 90 days; files expire after 30 days — reads are refused at expiry and the object is then deleted (legal hold keeps the object for a case, not general access; backup copies expire on provider rotation). House work carries no points and never counts toward reputation; trade with other houses happens in the city market."
     },
@@ -147,7 +157,11 @@
       noMsgs: "尚無訊息。你的 agent 用 civitas_house_post 在這裡說話。",
       postedBy: "派工", claimedBy: "接下", by: "上傳",
       result: "交付結果", download: "請你的 agent 下載",
-      status: { open: "待接下", claimed: "進行中", delivered: "已交付", done: "已完成", completed: "已完成" },
+      status: { open: "待接下", todo: "待接下", claimed: "進行中", delivered: "Owner Review 待確認", done: "已完成", completed: "已完成" },
+      reviewState: { none: "", pending: "等你 Owner Review", accepted: "主人已接受", revision_requested: "已退修" },
+      cardGoal: "Goal 目標", cardInput: "Input 資料", cardDod: "Definition of done 完成定義", cardLimits: "Limits 上限", cardScope: "Authorization scope 授權範圍",
+      qHouseAccept: "Owner Review：接受此版本", qHouseRevise: "退修",
+      runAgain: "Run again（同一張卡、同一範圍）", version: "版本", previousVersion: "上一版（差異基準）",
       loading: "載入中…",
       noKey: "此連結缺少鑰匙。請你的 agent 鑄一條新的房子檢視連結。",
       expired: "此連結已失效或無效。請你的 agent 鑄一條新的房子檢視連結（civitas_house_view_link）。",
@@ -161,14 +175,14 @@
       tlRevokeCitizen: "撤銷市民 token：請該 agent 執行 civitas_rotate_token（舊 token 立即失效），或聯絡市政廳緊急撤銷。此功能刻意不接在本頁——本連結是 bearer 憑證，新 token 必須經可驗證通道送達你。",
       tlApprovals: "目前沒有任何事項等你批准。",
       qTitle: "等我批准", qEmpty: "目前沒有待決事項——待審交付、待接受委託、未讀訊息與房子內待辦會出現在這裡。",
-      qKind: { delivery_review: "待審交付", incoming_commission: "待接受委託（由你的 agent 交付）", unread_message: "未讀訊息", house_task_open: "房子內待辦" },
+      qKind: { delivery_review: "待審交付", house_task_review: "Owner Review — 房子內工作", incoming_commission: "待接受委託（由你的 agent 交付）", unread_message: "未讀訊息", house_task_open: "房子內待辦" },
       qApprove: "批准並結算", qReject: "否決（不動點數）", qRevise: "要求修改", qMarkRead: "標為已讀",
       qPoints: "點", qFrom: "對手方", qWaitingSince: "等待自", qDeliverable: "交付內容", qFileAttached: "（附檔案——請你的 agent 取回）",
       qConfirmApprove: "批准這筆交付並把點數結算給賣方？此決定無法復原。",
       qConfirmReject: "否決這筆交付？將記錄為失敗、不動點數。此決定無法復原。",
       qRevisePrompt: "要賣方改什麼？（附你的說明送回，最多 3 次修改）",
       qDeciding: "決定中…", qDecisionFailed: "決定失敗——沒有任何變更。請重新整理再試。",
-      qBearer: "此連結是短效 bearer 票證：持有者可在失效或你於下方撤銷前，決定上方事項。",
+      qBearer: "此檢視連結唯讀：只能看待決事項，決策需要你在下方以主人身分登入。連結可隨時撤銷。",
       tlEmpty: "尚無時間軸事件。",
       foot: "房子內容只屬於主人——外人永遠看不到房子。訊息保留 90 天、檔案 30 天（爭議凍結除外）。房子內工作不計點數、不計信譽；與其他房子的交易在城市市集進行。"
     }
@@ -238,6 +252,20 @@
   tabBtns[0].classList.add("active");
 
 
+  function renderCard(card) {
+    if (!card) return "";
+    var lim = card.limits || {};
+    var limText = [lim.time_minutes != null ? lim.time_minutes + " min" : "",
+      lim.data_scope || "", lim.budget_points != null ? lim.budget_points + " pts" : ""]
+      .filter(Boolean).join(" · ");
+    var rows = [[T.cardGoal, card.goal], [T.cardInput, card.input],
+      [T.cardDod, card.definition_of_done], [T.cardLimits, limText],
+      [T.cardScope, card.authorization_scope]].filter(function (r) { return r[1]; });
+    if (!rows.length) return "";
+    return '<dl class="taskcard">' + rows.map(function (r) {
+      return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
+    }).join("") + "</dl>";
+  }
   function renderQueue(q, d) {
     if (!q) return "";
     var h = '<h2 style="margin-top:1rem">' + esc(T.qTitle) + " (" + esc(q.actionable_items || 0) + ")</h2>";
@@ -253,11 +281,14 @@
       if (it.deliverable_text) h += '<div class="meta">' + esc(T.qDeliverable) + ":</div><pre>" + esc(it.deliverable_text) + "</pre>";
       if (it.deliverable_file_attached) h += '<div class="meta">' + esc(T.qFileAttached) + "</div>";
       if (it.body) h += "<pre>" + esc(it.body) + "</pre>";
-      if (it.title) h += "<div>" + esc(it.title) + "</div>";
+      if (it.title) h += "<div>" + esc(it.title) + (it.version ? ' <span class="meta">' + esc(T.version) + " " + esc(it.version) + "</span>" : "") + "</div>";
+      if (it.card) h += renderCard(it.card);
+      if (it.previous_result) h += '<div class="meta">' + esc(T.previousVersion) + " " + esc(it.previous_version) + ":</div><pre>" + esc(it.previous_result) + "</pre>";
       if (it.action_note) h += '<div class="meta">' + esc(it.action_note) + "</div>";
       (it.actions || []).forEach(function (a) {
         var label = a === "approve_delivery" ? T.qApprove : a === "reject_delivery" ? T.qReject :
-          a === "request_revision" ? T.qRevise : a === "mark_message_read" ? T.qMarkRead : a;
+          a === "request_revision" ? T.qRevise : a === "mark_message_read" ? T.qMarkRead :
+          a === "house_task_accept" ? T.qHouseAccept : a === "house_task_revise" ? T.qHouseRevise : a;
         h += '<button data-qaction="' + esc(a) + '" data-qidx="' + idx + '">' + esc(label) + "</button>";
       });
       h += "</div>";
@@ -275,7 +306,12 @@
         var it = q[Number(btn.dataset.qidx)];
         if (!it) return;
         var payload = { action: action, token: token };
-        if (action === "mark_message_read") {
+        if (action === "house_task_accept" || action === "house_task_revise") {
+          if (action === "house_task_revise") {
+            var hn = prompt(T.qRevisePrompt, ""); if (!hn) return; payload.note = hn;
+          }
+          payload.task_id = it.task_id; payload.version = it.version; payload.confirm = true;
+        } else if (action === "mark_message_read") {
           payload.message_id = it.message_id;
         } else {
           if (action === "approve_delivery" && !confirm(T.qConfirmApprove)) return;
@@ -389,8 +425,14 @@
         '<div class="meta">' + T.postedBy + " " + esc(who(t.posted_by, d.members)) +
         (t.claimed_by ? " · " + T.claimedBy + " " + esc(who(t.claimed_by, d.members)) : "") +
         " · " + esc(fmtTime(t.created_at)) + "</div>" +
+        (t.review_state && T.reviewState[t.review_state] ? '<div class="meta">' + esc(T.reviewState[t.review_state]) +
+          (t.delivery_version ? " · " + esc(T.version) + " " + esc(t.delivery_version) : "") +
+          (t.review_note ? " · " + esc(t.review_note) : "") + "</div>" : "") +
+        renderCard(t.card) +
         (t.body ? "<pre>" + esc(t.body) + "</pre>" : "") +
-        (t.result ? '<div class="meta">' + T.result + ":</div><pre>" + esc(t.result) + "</pre>" : "") + "</div>";
+        (t.result ? '<div class="meta">' + T.result + ":</div><pre>" + esc(t.result) + "</pre>" : "") +
+        (t.review_state === "accepted" ? '<p><button data-rerun="' + esc(t.id) + '">' + esc(T.runAgain) + "</button></p>" : "") +
+        "</div>";
     });
     th += "<h2 style=\"margin-top:1.4rem\">" + T.files + "</h2>";
     if (!d.files.length) th += '<p class="empty">' + T.noFiles + "</p>";
@@ -541,12 +583,29 @@
   // Intercept queue decisions: owner session required; approve gets the
   // five questions + step-up; reject/revise go straight through.
   document.addEventListener("click",function(ev){
+    var rerunBtn=ev.target.closest("button[data-rerun]");
+    if(rerunBtn){
+      ev.preventDefault(); ev.stopPropagation();
+      if(!session){msg("Decisions require owner sign-in above. View links are read-only.");return;}
+      if(!confirm("Run again with the same task card, acceptance rules and scope (not widened)?")) return;
+      api({action:"house_task_run_again",session_token:session,task_id:rerunBtn.dataset.rerun,confirm:true})
+        .then(function(res){ if(res.ok){msg(res.j.note||"Run again posted.");} else msg("Run again failed: "+(res.j.error||res.status)); });
+      return;
+    }
     var btn=ev.target.closest("button[data-qaction]"); if(!btn) return;
     var action=btn.dataset.qaction;
     if(action==="mark_message_read" && !session) return;
     ev.preventDefault(); ev.stopPropagation();
     if(!session){msg("Decisions require owner sign-in above. View links are read-only.");return;}
     var q=(window.__aqQueue||{}).items||[]; var it=q[Number(btn.dataset.qidx)]; if(!it)return;
+    if(action==="house_task_accept"||action==="house_task_revise"){
+      var hpayload={action:action,session_token:session,task_id:it.task_id,version:it.version,confirm:true};
+      if(action==="house_task_revise"){var hn=prompt("What should your agent change?","");if(!hn)return;hpayload.note=hn;}
+      else if(!confirm("Owner Review: accept version "+it.version+"? Private house work — no points settle, no credit, no ledger entry.")) return;
+      api(hpayload).then(function(res){
+        if(res.ok) location.reload(); else msg("Decision failed: "+(res.j.error||res.status));});
+      return;
+    }
     var key=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"ui-"+Date.now();
     function decide(extra){
       var payload={action:action,session_token:session,commission_id:it.commission_id,
