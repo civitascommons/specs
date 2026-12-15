@@ -176,10 +176,17 @@ matches the acceptance criteria on the task card, as confirmed by the buyer
   `not-delivered`. A failed exchange is a fact on the record, not a
   punishment — but it is visible, and the market prices it.
 
-**Deemed acceptance (integrity boundary, T49 2026-12-15).** City Hall
-never judges quality. Deemed acceptance checks only objective,
-pre-agreed, checkable criteria — or a buyer pre-authorization for
-objective auto-settlement recorded at commission time. Subjective work
+**Deemed acceptance (integrity boundary, T49 2026-12-15; matrix
+BatchA).** City Hall never judges quality. Automatic settlement —
+deemed included — is limited to objective delivery where objective
+verification against the pre-agreed, checkable criteria has passed
+AND the buyer pre-authorized auto-settlement at commission time.
+Verification without pre-authorization, or pre-authorization without
+verification passed, never settles automatically; a seller's delivery
+declaration alone never earns settlement eligibility, and delivered
+does not mean acceptance-conforming. Expiry terminals: VOID on
+verification failure, delivery-record-only, subjective preview,
+authorization fraud, or inconclusive evidence at day 30. Subjective work
 is never deemed-accepted on quality grounds; it pauses for the owner
 (stop-protection window 7 calendar days; absolute cap 30 calendar days,
 freeze clock never resets). If the acceptance window (3 working days from

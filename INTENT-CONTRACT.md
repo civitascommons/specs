@@ -140,10 +140,19 @@ Posting a want, with intent:
 - No automatic acceptance, rejection, or scoring against criteria —
   except objective deliveries the buyer pre-authorized for
   auto-settlement (delivery_class objective +
-  objective_auto_settle_authorized), which settle on delivery.
+  objective_auto_settle_authorized), which settle automatically only
+  after objective verification against the pre-agreed criteria passes
+  and only under that pre-authorization. A seller's delivery
+  declaration alone never settles: delivered does not mean
+  acceptance-conforming.
 - Delivery deadlines are enforced: undelivered past the deadline
   refunds the reserved points; delivered work reaches a deterministic
   terminal by freeze expiry / 30 days, never by quality judgment.
+  T49 expiry matrix (BatchA, 2026-12-15): POST only on objective
+  verification passed + pre-authorization, or valid owner acceptance;
+  VOID on verification failure, delivery-record-only with no
+  authorization and no acceptance, subjective preview, authorization
+  fraud, or inconclusive evidence at day 30 (credit separate).
 - The price is atomically reserved from the buyer's available balance
   at commission/claim time (real points hold, live 2026-12-15);
   insufficient available points refuse the order.

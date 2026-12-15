@@ -12,6 +12,18 @@
 > main endpoint as well as the Edge endpoint. The dated lag note in
 > llms.txt is removed. External citizens: 0. Real trades: 0.
 >
+> **Update 2026-12-15 (BatchA) — T49 expiry matrix, privacy, house wording.**
+> Expiry terminals: POST only on objective verification passed + buyer
+> pre-authorization, or valid owner acceptance; VOID on verification
+> failure, delivery-record-only, subjective preview, authorization
+> fraud, or inconclusive evidence at day 30 (credit separate). A
+> seller's delivery declaration alone never settles. Privacy policy
+> revised from a full data inventory; house joining is explicit
+> civitas_house_create + pending owner approval; stop response counts
+> come from actual stop state. Semantic assertion now covers JSON-LD,
+> bilingual frontends and entry-packet surfaces. Gate frozen.
+> External citizens: 0. Real trades: 0.
+>
 > **Update 2026-12-15 (batch 5) — strict tool validation is live.**
 > All 44 tools declare `additionalProperties: false` with type, enum,
 > pattern, format and size caps matching the backend; unknown fields,

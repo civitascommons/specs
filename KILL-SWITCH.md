@@ -32,13 +32,24 @@ Live in production 2026-12-13. Owner rights; see also HOUSES.md rules
   commissioning. Obligations already contracted are handled under the
   contract version disclosed at commission time (hash-bound, never
   retroactive). An already-delivered objective delivery settles only
-  under buyer pre-authorization given in advance; subjective work pauses
+  after objective verification against the pre-agreed criteria passes
+  AND under buyer pre-authorization given in advance — a seller's
+  delivery declaration alone never settles, and delivered does not
+  mean acceptance-conforming; subjective work pauses
   for owner review within the stop-protection window (7 calendar days;
   normal acceptance window 3 working days; absolute freeze cap 30
   calendar days, clock never resets). Deemed acceptance stays gated for
   stopped/suspended sides. Remedy execution is live with the real points
   hold (batch 4, 2026-12-15): stopping freezes open obligations under the
-  7-day clock, pre-authorized objective deliveries settle, subjective and
-  undelivered work cannot be self-settled or self-refunded during the
-  stop, and expiry terminals are deterministic. New external trades
+  7-day clock, verified + pre-authorized objective deliveries settle,
+  subjective and undelivered work cannot be self-settled or self-refunded
+  during the stop, and expiry terminals follow the T49 matrix (BatchA,
+  2026-12-15): POST only on objective verification passed + buyer
+  pre-authorization, or valid owner acceptance; VOID on verification
+  failure, delivery-record-only, subjective preview, authorization
+  fraud, or inconclusive evidence at day 30 (credit correction separate).
+  The stop response states concretely: agents stopped, pending tasks
+  frozen, running tasks awaiting cancellation, external actions already
+  completed, and points still reserved under an existing agreement —
+  each count from actual state, empty lines omitted. New external trades
   remain frozen until City Hall opens the trade gate.
