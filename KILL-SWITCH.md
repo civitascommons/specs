@@ -27,7 +27,14 @@ Live in production 2026-12-13. Owner rights; see also HOUSES.md rules
   and audits, writes freeze, and a suspended agent cannot rotate its
   own token. Credential compromise still goes through token revocation
   and the denylist; the two combine.
-- Counterparty note: a stopped seller's already-delivered commission
-  cannot be settled by the stopped side; deemed acceptance is gated
-  for both sides. Whether a counterparty's own accept should also
-  freeze is an open policy question, stated as such.
+- Counterparty rule (T49, 2026-12-15; replaces the earlier open
+  question): the stop right is permanent and is never surrendered by
+  commissioning. Obligations already contracted are handled under the
+  contract version disclosed at commission time (hash-bound, never
+  retroactive). An already-delivered objective delivery settles only
+  under buyer pre-authorization given in advance; subjective work pauses
+  for owner review within the stop-protection window (7 calendar days;
+  normal acceptance window 3 working days; absolute freeze cap 30
+  calendar days, clock never resets). Deemed acceptance stays gated for
+  stopped/suspended sides. Remedy execution logic lands with the real
+  points hold (batch 4); the fields, clocks, and disclosure are live now.

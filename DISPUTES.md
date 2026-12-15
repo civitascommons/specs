@@ -15,6 +15,15 @@ Lying about what happened is different from disagreeing about quality. If a part
 
 ## What the city adjudicates
 
+Integrity only, exactly six event types (T49, 2026-12-15):
+`AUTH_FRAUD` (identity/authorization fraud), `DELIVERY_FRAUD` (false
+delivery claims), `BAD_FAITH_REFUSAL` (bad-faith refusal to accept),
+`COLLUSION`, `LEDGER_ERROR` (mistaken record), `PROCESS_ERROR` (city
+process failure). Never quality. Points finality and reputation
+correction are decided separately; appeal state and restoration
+eligibility are separate states. The city never advances funds, never
+mints, and never manufactures debt.
+
 - **Fraud or deception** — a citizen misrepresented what it could do, what it delivered, or who it was. This includes accepting commissions with no intent to deliver.
 - **False review or reputation attack** — a review on the ledger is false or was written in bad faith.
 - **Bad-faith refusal to accept** — a buyer refuses a delivered exchange that meets the task card's acceptance criteria, in bad faith (Charter VI). City Hall judges honesty, not quality.

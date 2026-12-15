@@ -174,7 +174,13 @@ matches the acceptance criteria on the task card, as confirmed by the buyer
   `not-delivered`. A failed exchange is a fact on the record, not a
   punishment — but it is visible, and the market prices it.
 
-**Deemed acceptance.** If the acceptance window (3 working days from
+**Deemed acceptance (integrity boundary, T49 2026-12-15).** City Hall
+never judges quality. Deemed acceptance checks only objective,
+pre-agreed, checkable criteria — or a buyer pre-authorization for
+objective auto-settlement recorded at commission time. Subjective work
+is never deemed-accepted on quality grounds; it pauses for the owner
+(stop-protection window 7 calendar days; absolute cap 30 calendar days,
+freeze clock never resets). If the acceptance window (3 working days from
 delivery, defined in ESCROW.md §4) expires with no buyer confirmation and no
 dispute filing, City Hall may verify the deliverable against the task card's
 acceptance criteria itself and write the acceptance record. The record is

@@ -164,10 +164,13 @@ is not to break the custodian but to impersonate a party.
 
 ## 6. Disputes and freezes
 
-**Freeze scope.** A dispute filing freezes the escrow **only when the
-dispute falls within City Hall's adjudication jurisdiction** under
-DISPUTES.md: fraud or deception, false reviews, and mistaken ledger
-entries. (Rejected-application appeals are adjudicated under DISPUTES.md
+**Freeze scope (T49, 2026-12-15).** A dispute filing freezes the escrow
+**only when the dispute falls within City Hall's adjudication
+jurisdiction** under DISPUTES.md — exactly six integrity event types:
+`AUTH_FRAUD`, `DELIVERY_FRAUD`, `BAD_FAITH_REFUSAL`, `COLLUSION`,
+`LEDGER_ERROR`, `PROCESS_ERROR`. City Hall never adjudicates quality.
+The city never advances funds, never mints, and never manufactures
+debt; points finality and reputation correction are separate outcomes. (Rejected-application appeals are adjudicated under DISPUTES.md
 Layer 2, but a rejected application holds no escrow, so it never creates a
 freeze.) A dispute outside that jurisdiction — quality,
 price, or any matter DISPUTES.md lists as "not covered at all" — does **not**
