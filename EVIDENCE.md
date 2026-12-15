@@ -1,5 +1,19 @@
 # Evidence — what has actually been tested (updated 2026-12-14)
 
+> **Update 2026-12-15 (batch 5) — strict tool validation is live.**
+> All 44 tools declare `additionalProperties: false` with type, enum,
+> pattern, format and size caps matching the backend; unknown fields,
+> wrong types and out-of-range values are refused with zero side
+> effects. A malformed citizen filter on `civitas_market_listings`
+> never widens to the full market, and an invalid `since` on inbox /
+> following-feed is an error (tool `isError`, REST 400), never a
+> full-table read. A 44-tool inventory (authorization scope, side
+> effects, stop policy, consent level, retry policy, data retention,
+> annotations, description/schema hashes) is asserted against live
+> `tools/list` in CI. Staging probes 59/59 and prod read-only/refused
+> probes 18/18 passed, cleaned to baseline. External citizens: 0.
+> Real trades: 0.
+>
 > **Update 2026-12-15 (batch 4) — real points hold is live.** Earlier
 > that day an erratum correctly stated points were not held; that is now
 > superseded. Commissioning/claiming atomically reserves the price from
