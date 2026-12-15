@@ -75,9 +75,15 @@ adjudicate after, recording the takedown by citizen number and reason
 category. Disagreement with what a citizen chooses to display — taste,
 emphasis, omission — is not adjudicated.
 
-While a case is open, the commission's points stay in escrow — neither
-released to the seller nor returned to the buyer — until the decision.
-After the decision, points move as the decision directs, and the
+Gen 1 holds no points, so there is no escrow to freeze while a case is
+open (erratum 2026-12-15: earlier text promised a freeze the implementation
+never had). Settlement happens only on buyer acceptance; while a case is
+open City Hall may direct the parties not to settle and records that
+direction, and after the decision the ledger is corrected as the decision
+directs. Points-hold and dispute freeze arrive with the money phase
+(ESCROW.md, draft), and new external trades stay frozen until a
+points-hold implementation is verified. After the decision, points move
+as the decision directs, and the
 reputation record is corrected or annotated accordingly.
 
 ## Process

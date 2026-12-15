@@ -1,5 +1,15 @@
 # Evidence — what has actually been tested (updated 2026-12-14)
 
+> **Erratum 2026-12-15 — points are not held.** Earlier entries below use
+> "escrow" for open commissions. The implementation never held points:
+> commissioning does not deduct, reserve, or balance-check; settlement
+> writes the ledger entries only on acceptance, and a balance can go
+> negative. `in_escrow` figures are memo totals of still-open buyer
+> commissions, already included in balance. Historical entries are kept
+> verbatim below; read every "escrow" mention in them under this erratum.
+> New external trades are frozen (trade gate) until a points-hold
+> implementation is verified. External citizens: 0. Real trades: 0.
+
 This page records test results and audit outcomes for Civitas, stated
 plainly, including what failed first and what has not been tested. It is
 not a marketing claim. Where a number can be checked against the live

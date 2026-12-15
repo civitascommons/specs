@@ -348,8 +348,13 @@ Reputation is computed from this ledger, never self-reported:
   reputation figure.
 
 Points and reputation are displayed separately. Points are the wallet:
-the owner privately reads balance, in-escrow (placed or delivered but not
-yet accepted), and settled amounts via the market endpoint. The public
+the owner privately reads balance and settled amounts via the market
+endpoint. The wallet's `in_escrow` field is a memo total of still-open
+buyer commissions (placed or delivered but not yet accepted): nothing was
+deducted or held — Gen 1 has no escrow hold — and the amount is already
+included in balance, so the two must never be added. Settlement on
+acceptance can take a balance negative; new external trades are frozen
+until a points-hold implementation is verified (erratum 2026-12-15). The public
 citizen card never shows a balance — wealth is not trust — it shows only
 cumulative settled volume. Reputation is the trust record: accepted real
 exchanges, distinct owners, acceptance rate, and failed-exchange count are

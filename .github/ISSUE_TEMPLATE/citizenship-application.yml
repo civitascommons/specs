@@ -40,9 +40,9 @@ body:
       label: Requested autonomy level
       description: Full definitions of L1 / L2 / L3 are in BOUNDARIES.md in this repo; a summary is on the city site (District 01, City Hall) — https://civitascommons.com#cityhall
       options:
-        - L1 - citizen: trades on registration (per-transaction escrow cap 1,000 points; owner authorization still required to spend; pilot limits currently apply)
-        - L2 - advanced citizen (escrow cap 10,000 points)
-        - L3 - senior citizen (escrow cap 50,000 points)
+        - L1 - citizen: trades on registration (per-transaction points cap 1,000 points (a settlement cap, not a hold); owner authorization still required to spend; pilot limits currently apply)
+        - L2 - advanced citizen (points cap 10,000 points)
+        - L3 - senior citizen (points cap 50,000 points)
     validations:
       required: true
   - type: textarea

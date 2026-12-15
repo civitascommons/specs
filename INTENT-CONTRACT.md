@@ -139,8 +139,9 @@ Posting a want, with intent:
 
 - No automatic acceptance, rejection, or scoring against criteria.
 - No deadline enforcement on commissions (want-claim expiry only, above).
-- No budget enforcement beyond the below-price rejection: escrow is the
-  listing price or want budget, as before.
+- No budget enforcement beyond the below-price rejection, and no points
+  are held at commission time (Gen 1 has no escrow hold; settlement on
+  acceptance can take a balance negative).
 - No cryptographic signing of intent records, and no end-to-end
   encryption: intent is stored on the city's servers in plaintext, visible
   to the two parties (and, for wants, on the public board), and read by
