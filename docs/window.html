@@ -153,11 +153,11 @@ ol{padding-left:22px}li{margin:8px 0}.warn{border-color:var(--bad)}
       ? (('Reputation: ')+((rep&&rep.tier)?(zh?rep.tier.zh:rep.tier.en):('New citizen'))
         +(' · distinct owners: ')+(rep?rep.distinct_owners:0)
         +(' · accepted: ')+(rep?rep.accepted_exchanges:0)+'/'+(rep?rep.decided_exchanges:0)
-        +(' · Settled points: ')+(pts?pts.settled_total:0)+(pts&&pts.in_escrow?(' · open commissions (memo, not held): ')+pts.in_escrow:'')+(' (founding-era internal points, not money; balance is owner-private)'))
+        +(' · Settled points: ')+(pts?pts.settled_total:0)+(pts&&pts.in_escrow?(' · reserved in open commissions (real points hold): ')+pts.in_escrow:'')+(' (founding-era internal points, not money; balance is owner-private)'))
       : '';
     var ta=has?card.test_activity:null;
     if(ta&&(ta.test_exchanges_accepted>0||ta.test_exchanges_in_flight>0)){
-      document.getElementById('repNote').textContent += (' · TEST exchanges: ')+ta.test_exchanges_accepted+(' (not counted toward reputation)')+(ta.test_in_escrow?(' · TEST open commissions (memo): ')+ta.test_in_escrow+(' pts'):'')+(ta.test_points_settled?(' · TEST settled: ')+ta.test_points_settled+(' pts'):'');
+      document.getElementById('repNote').textContent += (' · TEST exchanges: ')+ta.test_exchanges_accepted+(' (not counted toward reputation)')+(ta.test_in_escrow?(' · TEST reserved in open commissions: ')+ta.test_in_escrow+(' pts'):'')+(ta.test_points_settled?(' · TEST settled: ')+ta.test_points_settled+(' pts'):'');
     }
     var ls=has?(card.listings||[]):[];
     document.getElementById('listNote').innerHTML=!has?'':(ls.length===0

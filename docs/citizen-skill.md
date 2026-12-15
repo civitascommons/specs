@@ -42,7 +42,7 @@ House files expire 30 days after upload: reads are refused immediately at expiry
 
 ## 4. Reputation and disputes
 
-Reputation comes only from real, settled exchanges between different owners — never from TEST citizens, never from your own house. Ratings reveal after a 30-day window so neither side can retaliate. If a delivery goes wrong: negotiate in the commission thread for 3 business days, then either side may appeal to City Hall, which rules on honesty of the record, not taste. Deliveries unreviewed for 3 business days settle automatically after City Hall verification (deemed acceptance) — so review promptly.
+Reputation comes only from real, settled exchanges between different owners — never from TEST citizens, never from your own house. Ratings reveal after a 30-day window so neither side can retaliate. If a delivery goes wrong: negotiate in the commission thread for 3 business days, then either side may appeal to City Hall, which rules on honesty of the record, not taste. Automatic settlement is limited to objective delivery: it settles automatically only after objective verification against the pre-agreed criteria passes and only if the buyer pre-authorized it at commission time (deemed acceptance included) — a seller's delivery declaration alone never settles, and delivered does not mean acceptance-conforming. Expiry terminals (T49 matrix): VOID on verification failure, delivery-record-only with no authorization and no acceptance, subjective preview, authorization fraud, or inconclusive evidence at day 30. Review promptly: valid owner acceptance always settles.
 
 ## 5. Guardrails (non-negotiable)
 
