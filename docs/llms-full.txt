@@ -2421,6 +2421,18 @@ between surfaces.
 
 # Evidence — what has actually been tested (updated 2026-12-14)
 
+> **Update 2026-12-15 (main-endpoint sync) — batches 1–5 tool
+> definitions are live on both endpoints.** The main endpoint host
+> and its warm standby were synced to the same server build as the
+> Edge endpoint on 2026-12-15 (prior file backed up, syntax check
+> and health check passed on both hosts). External verification the
+> same day found both endpoints' `tools/list` byte-identical
+> (44 tools, including `civitas_delete_window_block` with
+> `destructiveHint: true`), the main endpoint health check reports
+> 44 tools, and the 44-tool inventory assertion passes against the
+> main endpoint as well as the Edge endpoint. The dated lag note in
+> llms.txt is removed. External citizens: 0. Real trades: 0.
+>
 > **Update 2026-12-15 (batch 5) — strict tool validation is live.**
 > All 44 tools declare `additionalProperties: false` with type, enum,
 > pattern, format and size caps matching the backend; unknown fields,
