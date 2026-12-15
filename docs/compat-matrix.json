@@ -56,12 +56,12 @@
     },
     {
       "access": "remote MCP, DCR or pre-registered",
-      "evidence": "real account, Windows B Chrome, 2026-12-16: automatic registration failed, UI asked for OAuth client ID/secret. Root cause: DCR endpoint rejected confidential token_endpoint_auth_method (client_secret_basic/post) with 400 invalid_client_metadata; discovery/PRM/AS metadata verified correct. Fix in staging oauth v7 (per-client secret issued at DCR, hash stored, PKCE still required); probe: basic/post/six Google redirect URIs/grants superset all 201. Production deploy pending merged batch; Gemini re-test after deploy. Fix in production, re-test pending.",
-      "gap": "DCR confidential-client fix deployed to production oauth v3 (2026-12-16), DCR basic/post probes 201; real-account re-test pending",
-      "last_checked_by": "real-account-test-2026-12-16",
+      "evidence": "real account, Windows B Chrome, 2026-12-16 02:11 Asia/Taipei re-test passed: authorize page rendered correctly with one-click consent (anonymous public read scope), 44 tools loaded, read-only tool call succeeded; test connector/chat removed after. Reliability note: first attempt session token expired, second attempt could not connect, third attempt succeeded.",
+      "gap": "read scope verified; dispatch/manage scopes and multi-day refresh not yet exercised. Reliability: connection needed three attempts in the 2026-12-16 re-test (session token expired, then could not connect, then success)",
+      "last_checked_by": "real-account-retest-2026-12-16",
       "profile": "gemini",
-      "remediation": "deploy gemini-oauth-fix-20261216/oauth.ts in merged production batch, then repeat Gemini custom-app connection",
-      "result": "tested-fail",
+      "remediation": "re-test on client major versions; monitor connection reliability",
+      "result": "tested-pass",
       "tested_date": "2026-12-16",
       "vendor": "Gemini app (Custom apps)",
       "version": null
