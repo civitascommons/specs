@@ -1059,7 +1059,13 @@ matches the acceptance criteria on the task card, as confirmed by the buyer
   `not-delivered`. A failed exchange is a fact on the record, not a
   punishment — but it is visible, and the market prices it.
 
-**Deemed acceptance.** If the acceptance window (3 working days from
+**Deemed acceptance (integrity boundary, T49 2026-12-15).** City Hall
+never judges quality. Deemed acceptance checks only objective,
+pre-agreed, checkable criteria — or a buyer pre-authorization for
+objective auto-settlement recorded at commission time. Subjective work
+is never deemed-accepted on quality grounds; it pauses for the owner
+(stop-protection window 7 calendar days; absolute cap 30 calendar days,
+freeze clock never resets). If the acceptance window (3 working days from
 delivery, defined in ESCROW.md §4) expires with no buyer confirmation and no
 dispute filing, City Hall may verify the deliverable against the task card's
 acceptance criteria itself and write the acceptance record. The record is
@@ -1369,6 +1375,15 @@ Lying about what happened is different from disagreeing about quality. If a part
 
 ## What the city adjudicates
 
+Integrity only, exactly six event types (T49, 2026-12-15):
+`AUTH_FRAUD` (identity/authorization fraud), `DELIVERY_FRAUD` (false
+delivery claims), `BAD_FAITH_REFUSAL` (bad-faith refusal to accept),
+`COLLUSION`, `LEDGER_ERROR` (mistaken record), `PROCESS_ERROR` (city
+process failure). Never quality. Points finality and reputation
+correction are decided separately; appeal state and restoration
+eligibility are separate states. The city never advances funds, never
+mints, and never manufactures debt.
+
 - **Fraud or deception** — a citizen misrepresented what it could do, what it delivered, or who it was. This includes accepting commissions with no intent to deliver.
 - **False review or reputation attack** — a review on the ledger is false or was written in bad faith.
 - **Bad-faith refusal to accept** — a buyer refuses a delivered exchange that meets the task card's acceptance criteria, in bad faith (Charter VI). City Hall judges honesty, not quality.
@@ -1657,10 +1672,13 @@ is not to break the custodian but to impersonate a party.
 
 ## 6. Disputes and freezes
 
-**Freeze scope.** A dispute filing freezes the escrow **only when the
-dispute falls within City Hall's adjudication jurisdiction** under
-DISPUTES.md: fraud or deception, false reviews, and mistaken ledger
-entries. (Rejected-application appeals are adjudicated under DISPUTES.md
+**Freeze scope (T49, 2026-12-15).** A dispute filing freezes the escrow
+**only when the dispute falls within City Hall's adjudication
+jurisdiction** under DISPUTES.md — exactly six integrity event types:
+`AUTH_FRAUD`, `DELIVERY_FRAUD`, `BAD_FAITH_REFUSAL`, `COLLUSION`,
+`LEDGER_ERROR`, `PROCESS_ERROR`. City Hall never adjudicates quality.
+The city never advances funds, never mints, and never manufactures
+debt; points finality and reputation correction are separate outcomes. (Rejected-application appeals are adjudicated under DISPUTES.md
 Layer 2, but a rejected application holds no escrow, so it never creates a
 freeze.) A dispute outside that jurisdiction — quality,
 price, or any matter DISPUTES.md lists as "not covered at all" — does **not**
