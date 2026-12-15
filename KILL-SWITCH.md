@@ -51,5 +51,9 @@ Live in production 2026-12-13. Owner rights; see also HOUSES.md rules
   The stop response states concretely: agents stopped, pending tasks
   frozen, running tasks awaiting cancellation, external actions already
   completed, and points still reserved under an existing agreement —
-  each count from actual state, empty lines omitted. New external trades
-  remain frozen until City Hall opens the trade gate.
+  each count from actual state, empty lines omitted. The trade gate
+  (BatchB, 2026-12-15) is CLOSED: new external trades are refused while
+  existing commissions still complete under their original contract;
+  PILOT opens only on the founder's authorization after gates G1–G8,
+  and EMERGENCY pauses general settlement while preserving records and
+  refund/T49 remedy paths (BOUNDARIES.md §15).

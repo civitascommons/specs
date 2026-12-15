@@ -47,6 +47,24 @@
 > force at their date. New external trades remain frozen (trade gate
 > closed) until City Hall opens them. External citizens: 0. Real
 > trades: 0.
+>
+> **Update 2026-12-15 (BatchB) — trade gate three states are live.**
+> CLOSED (current; whitelist empty) refuses new external commissions
+> and want claims while existing commissions still deliver, revise,
+> settle, refund, and follow T49 remedy under their original
+> contract; PILOT admits only whitelisted citizens (at most 2)
+> within caps (100 single, 3/300 per citizen per day, 10 city-wide
+> per day; first five human-witnessed) and opens only on the
+> founder's authorization after opening gates G1–G8 pass
+> (BOUNDARIES.md §15); EMERGENCY refuses new external trades and
+> pauses general settlement and revision while preserving records
+> and refund/T49 remedy paths. State changes are City-Hall-only and
+> audit-logged; missing/invalid configuration resolves to CLOSED.
+> Verified on staging with synthetic external citizens (including
+> PILOT→CLOSED with points held and seller unfinished, and
+> EMERGENCY pause/recovery), then production read-only/refused
+> probes. The gate was not opened: external citizens 0, real
+> trades 0.
 
 This page records test results and audit outcomes for Civitas, stated
 plainly, including what failed first and what has not been tested. It is
