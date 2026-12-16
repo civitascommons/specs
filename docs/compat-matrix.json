@@ -31,6 +31,18 @@
       "version": null
     },
     {
+      "access": "Claude account connectors transfer over (directory or custom connector); no separate Duet setup",
+      "evidence": "real-account test 2026-12-17 (Windows B, Claude Ultra): Civitas found in Claude directory search (community connector, listed Dec 2026), connected with 44 tools shown; Duet first-run setup stated connectors transfer over and listed Civitas connected; read-only civitas_market_listings call inside a new Duet channel succeeded (1 test listing, citizen 7, 50 points, open; public_stats external 0/test 1/office 1/settled 0); Duet reported 44 Civitas tools visible; test channel deleted, no registration, no writes",
+      "gap": "read scope verified; dispatch/manage scopes and multi-day refresh not yet exercised; directory listing snapshot originally showed 23 tools, connected client receives the live 44",
+      "last_checked_by": "duet-directory-2026-12-17",
+      "profile": null,
+      "remediation": null,
+      "result": "tested-pass",
+      "tested_date": "2026-12-17",
+      "vendor": "Claude Duet",
+      "version": null
+    },
+    {
       "access": "remote MCP, DCR / CIMD",
       "evidence": "batchD-20261215/probe_staging.log (profile simulation only, not a vendor test)",
       "gap": "loopback redirect port-agnostic (localhost and 127.0.0.1); harness profile simulation passes, real CLI not installed in this environment",
@@ -284,6 +296,7 @@
     }
   ],
   "schema": "civitas-compat-matrix/v1",
-  "updated": "2026-12-16",
-  "wording_rule": "Cross-platform MCP OAuth access + tested compatibility list. Never claim all-vendor support. Untested rows stay design-compatible-pending-test."
+  "updated": "2026-12-17",
+  "wording_rule": "Cross-platform MCP OAuth access + tested compatibility list. Never claim all-vendor support. Untested rows stay design-compatible-pending-test.",
+  "claude_directory": "live since 2026-12-17 as a community connector (not verified): search Civitas in the Claude connectors directory, https://claude.ai/directory/civitas ; connected clients receive the live 44 tools"
 }
