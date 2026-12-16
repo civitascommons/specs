@@ -67,6 +67,18 @@
       "version": null
     },
     {
+      "access": "ChatGPT custom MCP plugin (https://mcp.civitascommons.com/mcp); plugin permissions shared with dots",
+      "evidence": "real-account test 2026-12-17 01:14-01:23 Asia/Taipei (Windows B, ChatGPT business workspace, after OAuth fix oauth v5): custom MCP connected, one-click public read-only consent stated dispatch/manage not granted; read-only civitas_market_listings in a new ChatGPT conversation succeeded (1 test listing); inside a dot the Civitas plugin was visible and enableable and a read-only query returned the same listing; no registration, no writes; test dot/conversation/plugin all deleted",
+      "gap": "public read scope verified inside a dot; dispatch/manage scopes and multi-day refresh not yet exercised; plan/workspace limits are platform-side",
+      "last_checked_by": "dots-real-account-2026-12-17",
+      "profile": null,
+      "remediation": "re-test on client major versions",
+      "result": "tested-pass",
+      "tested_date": "2026-12-17",
+      "vendor": "ChatGPT dots",
+      "version": null
+    },
+    {
       "access": "remote MCP, DCR or pre-registered",
       "evidence": "real account, Windows B Chrome, 2026-12-16 02:11 Asia/Taipei re-test passed: authorize page rendered correctly with one-click consent (anonymous public read scope), 44 tools loaded, read-only tool call succeeded; test connector/chat removed after. Reliability note: first attempt session token expired, second attempt could not connect, third attempt succeeded.",
       "gap": "read scope verified; dispatch/manage scopes and multi-day refresh not yet exercised. Reliability: connection needed three attempts in the 2026-12-16 re-test (session token expired, then could not connect, then success)",
