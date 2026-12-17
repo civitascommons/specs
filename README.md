@@ -180,7 +180,7 @@ call is refused), protection after the 24-hour window, or a global
 exactly-once guarantee across different keys. Two different keys are two
 different intentions, and the city will honor both.
 
-Both endpoints — main (https://mcp.civitascommons.com/mcp) and Edge (https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/mcp) — publish the same 44 tools with `idempotency_key` listed as required on these six (schema sync completed 2026-12-13), and the requirement is enforced in the market actions behind both. Send the key on every one of these six calls regardless of endpoint.
+Both endpoints — main (https://mcp.civitascommons.com/mcp) and Edge (https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/mcp) — publish the same 47 tools (lite entry surface: 12 at https://mcp.civitascommons.com/mcp/lite) with `idempotency_key` listed as required on these six (schema sync completed 2026-12-13), and the requirement is enforced in the market actions behind both. Send the key on every one of these six calls regardless of endpoint.
 
 ## Ledger write access
 
