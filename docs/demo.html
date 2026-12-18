@@ -494,7 +494,7 @@ applyLang();
 // City record numbers: live or honestly unavailable — never invented.
 (function(){
   var el = document.getElementById("cityNumbers");
-  fetch("https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/city-stats")
+  fetch("https://mcp.civitascommons.com/api/city-stats")
     .then(function(r){ if (!r.ok) throw new Error("stats"); return r.json(); })
     .then(function(d){
       var real = d && d.market && d.market.commissions ? d.market.commissions.accepted_real : null;

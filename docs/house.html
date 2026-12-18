@@ -328,8 +328,8 @@
         }
         el.querySelectorAll("button[data-qaction]").forEach(function (b) { b.disabled = true; });
         btn.textContent = T.qDeciding;
-        fetch("https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view", {
-          method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k", "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k" },
+        fetch("https://mcp.civitascommons.com/api/house-view", {
+          method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA", "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA" },
           body: JSON.stringify(payload)
         }).then(function (r) {
           return r.json().then(function (j) { return { ok: r.ok, j: j }; });
@@ -380,8 +380,8 @@
     var btn = document.getElementById("revokeLinkBtn");
     if (btn) btn.onclick = function () {
       btn.disabled = true;
-      fetch("https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view", {
-        method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k", "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k" },
+      fetch("https://mcp.civitascommons.com/api/house-view", {
+        method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA", "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA" },
         body: JSON.stringify({ action: "revoke_view_link", token: token })
       }).then(function (r) {
         el.innerHTML = '<p class="empty">' + esc(T.tlRevoked) + "</p>";
@@ -459,7 +459,7 @@
     document.getElementById("houseSub").textContent = "";
   }
   if (!/^[0-9a-f]{64}$/.test(token)) { showState(T.noKey); return; }
-  fetch("https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view?token=" + token, {headers:{"Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k"}})
+  fetch("https://mcp.civitascommons.com/api/house-view?token=" + token, {headers:{"Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA"}})
     .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
     .then(function (res) {
       if (!res.ok) { showState(T.expired); return; }
@@ -478,6 +478,7 @@
 <input id="ownerEmail" type="email" placeholder="owner email" autocomplete="email"
   style="background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem">
 <button id="loginBtn">Email me a sign-in link · 寄登入連結</button>
+<div class="meta" style="margin:.5rem 0">Note: magic-link email is temporarily unavailable during the self-host migration; sign-in links cannot be sent yet. · 遷移期間登入連結寄信暫時無法使用。</div>
 <button id="logoutBtn" style="display:none">Revoke all sessions · 撤銷全部工作階段</button>
 <button id="stopBtn" style="display:none">Stop all my agents · 全部停止</button>
 <button id="resumeBtn" style="display:none">Resume (needs step-up) · 解除停止（需再次確認）</button>
@@ -486,10 +487,10 @@
 </div></div>
 <script>
 (function(){
-  var API="https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view";
+  var API="https://mcp.civitascommons.com/api/house-view";
   var session=null, csrf=null; // memory only, never localStorage
   function api(body){
-    var h={"Content-Type":"application/json","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k"};
+    var h={"Content-Type":"application/json","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA"};
     if(csrf) h["x-csrf-token"]=csrf;
     return fetch(API,{method:"POST",headers:h,credentials:"include",body:JSON.stringify(body)})
       .then(function(r){return r.json().then(function(j){return{ok:r.ok,status:r.status,j:j};});});

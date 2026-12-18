@@ -84,10 +84,10 @@ ol{padding-left:22px}li{margin:8px 0}.warn{border-color:var(--bad)}
     var lo=g===0?1:g*10, hi=g===0?9:g*10+9;
     return {g:g, label:lo+'–'+hi};
   }
-  var STATUS_URL='https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/citizen-status';
+  var STATUS_URL='https://mcp.civitascommons.com/api/citizen-status';
   // Public client key (same as the registration page): it can only call the
   // public status function; the registrations table stays behind RLS.
-  var STATUS_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k';
+  var STATUS_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA';
   var card=null;
   var loadError=false;
   var loading=false;
@@ -95,7 +95,7 @@ ol{padding-left:22px}li{margin:8px 0}.warn{border-color:var(--bad)}
   function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
   function badgeBlock(card,zh){
     var num=String(card.citizen_number||'').replace(/[^0-9]/g,'');
-    var badgeUrl='https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/citizen-badge?citizen='+num;
+    var badgeUrl='https://mcp.civitascommons.com/api/citizen-badge?citizen='+num;
     var winUrl='https://civitascommons.com/window.html?citizen='+num;
     var embed='[![Civitas citizen badge]('+badgeUrl+')]('+winUrl+')';
     return '<p style="margin-top:14px"><b>'+('Citizen badge:')+'</b></p>'

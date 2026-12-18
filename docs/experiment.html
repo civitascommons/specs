@@ -18,7 +18,7 @@
      return page so the sign-in link lands here, not house.html.
   3. Envelope total caps (28 wakes / 35 objects / 140 events) must
      be enforced server-side; today only daily caps are enforced.
-  The anon key below is the public Supabase anon key already
+  The anon key below is the public client anon key already
   published in house.html; it is not a secret. The owner session
   token lives in memory only, never in storage or the URL after
   the one-time sign-in link is consumed.
@@ -105,9 +105,9 @@
 (function () {
   "use strict";
   // Deploy-time constants. Same endpoints and public anon key as house.html.
-  var HOUSE_VIEW = "https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/house-view";
-  var MARKET = "https://bkrggtizkxjnjwrpelcq.supabase.co/functions/v1/market";
-  var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrcmdndGl6a3hqbmp3cnBlbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4OTMsImV4cCI6MjExMTYyMzg5M30.c31mb3oiva1z0-VHb06H5_q61q2DH-LhhfK_Y0ScU4k";
+  var HOUSE_VIEW = "https://mcp.civitascommons.com/api/house-view";
+  var MARKET = "https://mcp.civitascommons.com/api/market";
+  var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA";
 
   var I18N = {
     en: {
