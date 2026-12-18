@@ -458,7 +458,15 @@
     document.getElementById("panel-timeline").innerHTML = "";
     document.getElementById("houseSub").textContent = "";
   }
-  if (!/^[0-9a-f]{64}$/.test(token)) { showState(T.noKey); return; }
+  window.__renderHouse = render;
+  if (!/^[0-9a-f]{64}$/.test(token)) {
+    ["members","channel","tasks"].forEach(function(k){
+      document.getElementById("panel-"+k).innerHTML =
+        '<p class="empty">' + (lang==="zh" ? "在下方以主人信箱登入，即可直接看到你的房子。" : "Sign in with your owner email below to see your house directly.") + "</p>";
+    });
+    document.getElementById("panel-timeline").innerHTML = "";
+    return;
+  }
   fetch("https://mcp.civitascommons.com/api/house-view?token=" + token, {headers:{"Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA"}})
     .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
     .then(function (res) {
@@ -525,9 +533,36 @@
     if(!confirm("Confirm owner sign-in? · 確認主人登入？")) return;
     api({action:"confirm_login_link",link_token:tok}).then(function(res){
       if(res.ok){session=res.j.session_token;csrf=res.j.csrf_token;setState();
-        msg(res.j.first_binding?"Email verified and bound as owner. Old view links revoked.":
-            "Signed in.");}
+        msg(res.j.first_binding?"Email verified and bound as owner. Old view links revoked. · 信箱已驗證並綁定為主人。":
+            "Signed in. · 已登入。");
+        loadOwnerHouse();}
       else msg("Sign-in failed: "+(res.j.error||res.status));
+    });
+  }
+
+  function loadOwnerHouse(houseId){
+    var body={action:"owner_house_view",session_token:session};
+    if(houseId) body.house_id=houseId;
+    api(body).then(function(res){
+      if(res.ok && res.j.house){
+        if(window.__renderHouse) window.__renderHouse(res.j);
+        if(res.j.houses && res.j.houses.length>1){
+          var pick=document.getElementById("housePicker");
+          if(!pick){pick=document.createElement("div");pick.id="housePicker";pick.className="meta";
+            document.getElementById("ownerPanel").appendChild(pick);}
+          pick.innerHTML="";
+          res.j.houses.forEach(function(h){
+            var b=document.createElement("button");b.textContent=h.name;
+            b.onclick=function(){loadOwnerHouse(h.id);};
+            pick.appendChild(b);pick.appendChild(document.createTextNode(" "));
+          });
+        }
+        msg("Your house is loaded. · 房子已載入。");
+      } else if(res.ok){
+        msg("No house yet for this email. Register your agent first, then come back. · 此信箱尚無房子，請先登記你的 agent。");
+      } else {
+        msg("Could not load your house: "+(res.j.error||res.status));
+      }
     });
   }
   var m=location.hash.match(/login=([0-9a-f]{64})/);
