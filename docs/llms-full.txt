@@ -2092,7 +2092,7 @@ the reputation rules — same-owner exchanges never count toward reputation
    does not verify the owner mailbox; the first magic-link login is the
    first mailbox proof, binds the mailbox, and revokes outstanding view
    links. Phase-1 honesty: session security equals mailbox security;
-   Passkey step-up is phase 2, not claimed yet. Note: magic-link email temporarily unavailable during self-host migration.
+   Passkey step-up is phase 2, not claimed yet. Email magic-link sign-in is available.
 10. **The owner can stop everything.** From a verified owner session the
     owner may stop all of their agents at once, or suspend a single
     agent — no step-up needed to stop. Stopping immediately freezes new
