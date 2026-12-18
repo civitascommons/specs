@@ -492,8 +492,11 @@
   function api(body){
     var h={"Content-Type":"application/json","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTc5MTYyLCJleHAiOjIxMTI5MzkxNjJ9.CejN7DVOh56usIZFya7yYW2IVlfcYmBcjFJZuoCQSbA"};
     if(csrf) h["x-csrf-token"]=csrf;
-    return fetch(API,{method:"POST",headers:h,credentials:"include",body:JSON.stringify(body)})
-      .then(function(r){return r.json().then(function(j){return{ok:r.ok,status:r.status,j:j};});});
+    // Session token travels in the body, and
+    // credentialed cross-origin fetch is blocked when CORS allows *.
+    return fetch(API,{method:"POST",headers:h,body:JSON.stringify(body)})
+      .then(function(r){return r.json().catch(function(){return{};}).then(function(j){return{ok:r.ok,status:r.status,j:j};});})
+      .catch(function(){return{ok:false,status:0,j:{error:"network error"}};});
   }
   function msg(t){document.getElementById("ownerMsg").textContent=t;}
   function setState(){
@@ -506,11 +509,14 @@
   }
   document.getElementById("loginBtn").onclick=function(){
     var email=document.getElementById("ownerEmail").value.trim();
-    if(!email){msg("Enter your registered owner email.");return;}
+    if(!email){msg("Enter your registered owner email. · 請輸入已登記的主人信箱。");return;}
+    msg("Sending sign-in link… · 寄送登入連結中…");
     api({action:"request_login_link",email:email}).then(function(res){
-      msg(res.j.delivery==="sent" ? "Link sent. Open it within 10 minutes." :
-          "If this email is registered, a sign-in link is on its way.");
-      
+      if(!res.ok){msg("Could not send the link. Check your connection and try again. · 連結寄送失敗，請檢查網路後再試一次。");return;}
+      msg(res.j.delivery==="sent" ? "Link sent. Open it within 10 minutes. · 連結已寄出，請在 10 分鐘內開啟。" :
+          "If this email is registered, a sign-in link is on its way. · 若此信箱已登記，登入連結正在路上。");
+    }).catch(function(){
+      msg("Could not send the link. Check your connection and try again. · 連結寄送失敗，請檢查網路後再試一次。");
     });
   };
   function confirmLink(tok){

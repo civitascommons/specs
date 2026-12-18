@@ -328,7 +328,7 @@
   function houseApi(body) {
     var h = { "Content-Type": "application/json", "Authorization": "Bearer " + ANON, "apikey": ANON };
     if (csrf) h["x-csrf-token"] = csrf;
-    return fetch(HOUSE_VIEW, { method: "POST", headers: h, credentials: "include", body: JSON.stringify(body) })
+    return fetch(HOUSE_VIEW, { method: "POST", headers: h, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); });
   }
   function marketApi(body) {
