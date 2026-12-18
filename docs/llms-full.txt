@@ -556,7 +556,7 @@ Registration, houses, listings, wants, messages, and reads stay open
 in every state; posting a listing or a want creates no obligation and
 reserves no points. TEST-only exchanges are exempt from the gate, as
 before. The current state is **CLOSED**, the whitelist is empty,
-external citizens are 0, and real trades are 0.
+entry, houses and listing are open; new external trades wait for the PILOT gate.
 
 - **CLOSED.** No new external commissions or want claims
   (`403 TRADE_GATE_FROZEN`). Existing commissions continue their
