@@ -228,6 +228,43 @@ mismatch breaks the chain at that point. City Hall writes every record in
 canonical form, so the file on disk and the canonical bytes are the same
 except for the `record_hash` line itself.
 
+**Anchor manifests (Phase A, `anchors/`).** An anchor manifest is a JSON
+object committing to the chain state at anchor time. Its fields include
+`count` (number of records covered), `head_hash` (the `record_hash` of
+the last covered record, or 64 zeroes for an empty chain),
+`merkle_root`, `prev_anchor_hash`, and `anchor_hash`. The constructions
+below are normative as of 2026-12-29; before that date the
+`anchor_hash` construction existed only as an inference from the single
+synthetic sample `anchor-00000000-745ff481e3d5.json`, which conforms to
+the construction as now written.
+
+- `anchor_hash` is the SHA-256 of the canonical JSON encoding of the
+  manifest with the `anchor_hash` field removed: keys sorted
+  alphabetically, compact separators (`,` and `:` with no spaces),
+  UTF-8. Every other field, including `sig` / `sig_pqc` when present,
+  is part of the hashed object.
+- `merkle_root` over a non-empty chain is computed pairwise over the
+  raw 32-byte `record_hash` values in write order: each parent is
+  SHA-256 of the concatenation of its two children, and an odd leaf at
+  any level is duplicated to form the last pair. A single-record chain's
+  root is that record's `record_hash`.
+- `merkle_root` over an empty chain is defined as the SHA-256 of the
+  empty byte string
+  (`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`).
+  The synthetic sample anchor of 2026-12-15 predates this definition and
+  carries a different empty-chain value whose construction was never
+  published; verifiers must report that sample's empty-chain
+  `merkle_root` as NOT_VERIFIED rather than passing or failing it.
+- A verifier checks `count` and `head_hash` against the ledger it was
+  given. Signatures (`sig`, `sig_pqc`) are NOT_VERIFIED until a
+  production signing key and public-key registry exist; a verifier must
+  say so explicitly and never silently pass a signature.
+- The reference verifier implementing this section lives in `verifier/`
+  in this repository (Apache-2.0; the specification texts remain
+  CC BY 4.0). The ledger currently holds 0 real records, so a passing
+  verification proves format and chain logic only, not that any trade
+  exists.
+
 **Limits, stated plainly:**
 
 - Git history is the timestamp carrier, and Git history can be rewritten by
